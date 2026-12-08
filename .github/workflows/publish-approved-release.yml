@@ -1,0 +1,60 @@
+name: Publish approved release v1.1.0
+"on":
+  push:
+    branches: [publish-release-v1-1-0]
+    paths: ['.github/workflows/publish-approved-release.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publish-approved-v1.1.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Kapilesh-T/Linux-Projects' && github.ref == 'refs/heads/publish-release-v1-1-0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Publish exact approved commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Kapilesh-T/Linux-Projects
+          RELEASE_TAG: v1.1.0
+          TARGET_SHA: 57811ef2cb0170bc24c44ac1c9abf4c0cddd9a1b
+          RELEASE_TITLE: "v1.1.0 — Security, Reliability and Testing Update"
+        run: |
+          set -euo pipefail
+          # Refuse to publish if main moved; never overwrite an existing tag.
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$TARGET_SHA"
+          notes=$(mktemp)
+          trap 'rm -f -- "$notes"' EXIT
+          cat > "$notes" <<'RELEASE_NOTES'
+          ## What's new
+          
+          - Five published Linux portfolio entries, including User and Group Management.
+          - File Organizer: separate dry-run and undo, validate journal paths, create private unique logs and history, preserve unusual filenames.
+          - Password Generator: bounded random reads, output validation and accurate clipboard error reporting.
+          - System Reporter: no-overwrite private reports, offline option and regression tests.
+          - CI: pin container base images to observed digests and expand regression coverage.
+          
+          ## Verified testing
+          
+          - Bash syntax and ShellCheck passed.
+          - File Organizer: 21 test groups, 68 passing assertions.
+          - Password Generator and System Reporter regression suites passed.
+          - Project 05: 416 passing check executions across regression and isolated lifecycle tests on Debian, Ubuntu and Kali (not 416 distinct tests).
+          - [Post-merge Bash workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48017076856)
+          - [Post-merge Project 05 workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48017076825)
+          
+          ## Scope and limitations
+          
+          Educational, AI-assisted Linux projects for authorized learning environments. Not production software. File operations assume trusted directories and a single operator; account mutations belong in disposable labs. Image digests are pinned, while distribution packages remain mutable. See project documentation for details.
+          
+          License: MIT.
+          
+          [Changes since v1.0.3](https://github.com/Kapilesh-T/Linux-Projects/compare/v1.0.3...57811ef2cb0170bc24c44ac1c9abf4c0cddd9a1b)
+          RELEASE_NOTES
+          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$TARGET_SHA" --silent
+          gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TITLE" --notes-file "$notes" --latest
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$TARGET_SHA"
+          gh release view "$RELEASE_TAG" --json tagName,url,isDraft,isPrerelease
