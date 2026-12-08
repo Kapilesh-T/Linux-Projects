@@ -31,8 +31,7 @@ init_history() {
     fi
     ORGANIZER_HISTORY_FILE=$(mktemp -- "${ORGANIZER_HISTORY_DIR}/run_XXXXXXXX.tsv") || return 1
     pointer_tmp=$(mktemp -- "${ORGANIZER_HISTORY_DIR}/.latest_XXXXXXXX") || return 1
-    if ! printf '%s
-' "$ORGANIZER_HISTORY_FILE" > "$pointer_tmp" ||
+    if ! printf '%s\n' "$ORGANIZER_HISTORY_FILE" > "$pointer_tmp" ||
        ! mv -fT -- "$pointer_tmp" "$pointer"; then
         rm -f -- "$pointer_tmp"
         return 1
@@ -76,6 +75,7 @@ undo_path_allowed() {
 undo_last_run() {
     local log_dir=$1 root=$2 history_dir latest_pointer run_file line
     local encoded_src encoded_dest rest timestamp src dest encoded i
+    local timestamp_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
     local -i restored=0 conflicts=0 missing=0
     local -a sources=() destinations=()
 
@@ -94,7 +94,7 @@ undo_last_run() {
     fi
 
     while IFS= read -r line || [[ -n "$line" ]]; do
-        if [[ "$line" != *$'	'* ]]; then
+        if [[ "$line" != ** ]]; then
             echo "error: malformed history record" >&2
             return 1
         fi
@@ -107,7 +107,401 @@ undo_last_run() {
         encoded_dest=${rest%%$'	'*}
         timestamp=${rest#*$'	'}
         if [[ -z "$encoded_src" || -z "$encoded_dest" ||
-              ! "$timestamp" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]; then
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '\nUndo complete: %s restored, %s conflicts/failures, %s missing.\n' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_src=${line%%*}
+        rest=${line#*$'	'}
+        if [[ "$rest" != *$'	'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_dest=${rest%%$'	'*}
+        timestamp=${rest#*$'	'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '
+Undo complete: %s restored, %s conflicts/failures, %s missing.
+' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'*}
+        rest=${line#*}
+        if [[ "$rest" != *$'	'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_dest=${rest%%$'	'*}
+        timestamp=${rest#*$'	'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '
+Undo complete: %s restored, %s conflicts/failures, %s missing.
+' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'}
+        if [[ "$rest" != ** ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_dest=${rest%%$'	'*}
+        timestamp=${rest#*$'	'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '
+Undo complete: %s restored, %s conflicts/failures, %s missing.
+' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_dest=${rest%%*}
+        timestamp=${rest#*$'	'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '
+Undo complete: %s restored, %s conflicts/failures, %s missing.
+' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'*}
+        timestamp=${rest#*}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
+
+    echo "Undoing run: $run_file"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
+            missing=$((missing + 1))
+            continue
+        fi
+        if [[ -e "$src" || -L "$src" ]]; then
+            echo "  CONFLICT: $src already exists"
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
+            restored=$((restored + 1))
+        else
+            echo "  FAILED: $dest -> $src"
+            conflicts=$((conflicts + 1))
+        fi
+    done
+    printf '
+Undo complete: %s restored, %s conflicts/failures, %s missing.
+' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
+}
+\t'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
             echo "error: malformed history fields" >&2
             return 1
         fi
