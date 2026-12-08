@@ -13,3 +13,9 @@
 
 - Place the project under `⚙️ Applied/05- USER AND GROUP MANAGEMENT/` and the dedicated workflow at repository root. Preserve the existing portfolio workflow.
 - Rechecked the unchanged Bash scripts: syntax and 178 repeated regression executions passed. ShellCheck and hosted CI remain pending.
+
+## Hosted verification — 8 December 2026
+
+- Fixed two SC2015 test assertions and documented the intentional literal shell-injection fixture (SC2016).
+- ShellCheck, the unprivileged regression suite, and all three disposable container integration jobs passed ([workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48011398016)).
+- Updated compatibility and security documentation; retained original local test evidence.

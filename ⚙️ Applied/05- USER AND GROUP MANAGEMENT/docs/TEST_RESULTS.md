@@ -277,3 +277,18 @@ INTEGRATION RESULT: 20 checks passed
 ## Repository upload packaging check
 
 The original 89-case suite was rerun from the extracted final archive: 89/89 as root and 89/89 as an unprivileged user (`runuser -u nobody`). All three Bash scripts passed `bash -n`. No new live account mutations were attempted. The previously recorded 20 lifecycle checks apply to the unchanged Bash source and test scripts. The standalone workflow was relocated to the repository root as `.github/workflows/usergroup-ci.yml` and its run working directory set to this project folder. Hosted CI and ShellCheck remain unexecuted.
+
+## Hosted CI follow-up — 8 December 2026
+
+The preceding sections are historical local test evidence. Hosted CI subsequently ran on commit `27e73c78cec857a3ed7b920c5df2dd2e67363cd3`. The initial hosted run exposed two SC2015 findings and one intentional SC2016 literal; explicit conditions and a narrowly scoped lint annotation resolved them without relaxing assertions.
+
+[Successful workflow and job logs](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48011398016)
+
+| Environment | Bash | Regression | Lifecycle |
+| --- | --- | --- | --- |
+| Ubuntu runner, unprivileged | Not recorded | 89/89 | Not run |
+| Debian 13 container | 5.2.37 | 89/89 | 20/20 |
+| Ubuntu 24.04.5 LTS container | 5.2.21 | 89/89 | 20/20 |
+| Kali rolling container | 5.3.15 | 89/89 | 20/20 |
+
+Bash syntax and ShellCheck passed in the static job. Total: 416 passing check executions (356 regression and 60 lifecycle), not 416 distinct cases. The hosted integration jobs used disposable containers with no host account database mounts. Full booted VMs, external NSS, PAM/SSH authentication and developer understanding remain outside this evidence.

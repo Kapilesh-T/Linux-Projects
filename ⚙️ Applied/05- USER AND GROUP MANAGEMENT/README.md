@@ -79,10 +79,10 @@ The explicit flag is an acknowledgement, not an isolation detector. Failure may 
 | Environment | Bash | Executed result |
 | --- | --- | --- |
 | Debian 13.3 amd64 | 5.2.37 | 89 root + 89 non-root checks passed; 20 isolated lifecycle checks passed in a minimal Debian chroot with namespaces |
-| Ubuntu 24.04 | Not measured | Unverified; CI matrix prepared |
-| Kali rolling | Not measured | Unverified; CI matrix prepared |
+| Ubuntu 24.04.5 LTS | 5.2.21 | Hosted disposable container: 89 regression and 20 lifecycle checks passed |
+| Kali rolling | 5.3.15 | Hosted disposable container: 89 regression and 20 lifecycle checks passed |
 
-ShellCheck and GitHub-hosted CI have not run here. See [test evidence](docs/TEST_RESULTS.md) and [remediation report](docs/REMEDIATION_REPORT.md) for scope, limitations and reproducibility notes.
+Hosted ShellCheck and the Debian 13, Ubuntu 24.04 and Kali rolling container matrix passed on 8 December 2026 ([workflow evidence](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48011398016)). Container testing does not establish full desktop, PAM or external NSS compatibility. See [test evidence](docs/TEST_RESULTS.md) and [remediation report](docs/REMEDIATION_REPORT.md) for scope, limitations and reproducibility notes.
 
 ## Learning and license
 

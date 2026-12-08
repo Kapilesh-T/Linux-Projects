@@ -2,7 +2,7 @@
 
 ## Scope and supported environments
 
-Educational local account management on disposable Debian-family Linux environments. Debian 13.3 was tested in the scope described in `docs/TEST_RESULTS.md`; Ubuntu and Kali remain unverified. Do not install this as a privileged service or use it for production identity management.
+Educational local account management on disposable Debian-family Linux environments. Debian 13.3 was tested locally; Debian 13, Ubuntu 24.04 and Kali rolling were also tested in disposable hosted containers. See `docs/TEST_RESULTS.md` for the exact scope and remaining limitations. Do not install this as a privileged service or use it for production identity management.
 
 ## Threat assumptions
 

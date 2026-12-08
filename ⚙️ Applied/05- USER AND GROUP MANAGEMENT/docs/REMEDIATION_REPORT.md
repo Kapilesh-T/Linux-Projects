@@ -108,3 +108,7 @@ Conditional approval for review branch after learner review; do not mark fully v
 ## Repository packaging follow-up
 
 The standalone CI definition was relocated to `.github/workflows/usergroup-ci.yml` at the repository root. Its shell steps use the Project 05 directory as their working directory. The existing root `bash-ci.yml` is not included or replaced. The historical scorecard remains an assessment from the earlier remediation, not a new CI result.
+
+## Publication follow-up — 8 December 2026
+
+The preceding report describes the original local remediation, including the then-unexecuted hosted checks. The source was subsequently integrated on a review branch. The hosted workflow identified three test lint findings, which were corrected without weakening assertions. [Successful CI](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48011398016) confirms ShellCheck, 89 unprivileged regression checks and 89 regression plus 20 lifecycle checks in each Debian 13, Ubuntu 24.04 and Kali rolling container. This supersedes the earlier hosted-verification blockers, but not the remaining security limitations or unmeasured learner understanding. No claim of perfect security or independent authorship is made.
