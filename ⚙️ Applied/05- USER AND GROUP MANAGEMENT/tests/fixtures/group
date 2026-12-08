@@ -1,0 +1,7 @@
+root:x:0:
+lab-base:x:1500:
+lab-team:x:1501:lab-alice
+lab-empty:x:1502:
+lab-low:x:50:
+lab-giddup:x:1512:
+lab-giddup2:x:1512:
