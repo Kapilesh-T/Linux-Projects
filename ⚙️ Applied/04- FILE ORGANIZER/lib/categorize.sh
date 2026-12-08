@@ -91,6 +91,10 @@ category_for_file() {
 
     ext="${base##*.}"
     ext="${ext,,}" # lowercase, for case-insensitive matching (JPG == jpg)
+    if [[ -z "$ext" ]]; then
+        printf '%s\n' "$CATEGORY_OTHERS"
+        return 0
+    fi
 
     printf '%s\n' "${EXT_TO_CATEGORY[$ext]:-$CATEGORY_OTHERS}"
 }

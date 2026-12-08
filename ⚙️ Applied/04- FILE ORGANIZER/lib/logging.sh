@@ -14,25 +14,14 @@ _ORGANIZER_LOGGING_LOADED=1
 
 ORGANIZER_LOG_FILE=""
 
-# init_log LOG_DIR
-#
-# Creates LOG_DIR if needed and sets ORGANIZER_LOG_FILE to a fresh,
-# timestamped log file for this run. No-op-safe to call in dry-run mode
-# too, so dry-run output can optionally be logged for review.
+# Create private, unique logs. No predictable /tmp fallback.
 init_log() {
     local log_dir="$1"
-    local ts
-    ts="$(date '+%Y%m%d_%H%M%S')"
-
-    if [[ ! -d "$log_dir" ]]; then
-        mkdir -p -- "$log_dir" 2>/dev/null || {
-            echo "warning: could not create log directory '$log_dir'; logging to /tmp" >&2
-            log_dir="/tmp"
-        }
+    if [[ ! -e "$log_dir" && ! -L "$log_dir" ]]; then
+        (umask 077; mkdir -- "$log_dir") || return 1
     fi
-
-    ORGANIZER_LOG_FILE="${log_dir}/organizer_${ts}.log"
-    : >"$ORGANIZER_LOG_FILE" 2>/dev/null || ORGANIZER_LOG_FILE=""
+    private_directory "$log_dir" || return 1
+    ORGANIZER_LOG_FILE=$(mktemp -- "$log_dir/organizer_XXXXXXXX.log") || return 1
 }
 
 # log_action ACTION SRC DEST STATUS [DETAIL]

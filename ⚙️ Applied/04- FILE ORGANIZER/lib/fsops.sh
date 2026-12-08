@@ -43,7 +43,7 @@ discover_files() {
     while IFS= read -r cat; do
         prune_args+=(-path "${target_dir}/${cat}" -prune -o)
     done < <(all_category_names)
-    prune_args+=(-path "${target_dir}/logs" -prune -o)
+    prune_args+=(-path "${target_dir}/${LOG_DIR_NAME:-logs}" -prune -o)
 
     local -a hidden_args=()
     if [[ "$include_hidden" -ne 1 ]]; then
@@ -95,7 +95,7 @@ unique_destination() {
         candidate="$dest_dir/${stem}_${attempt}${ext}"
     done
 
-    printf '%s\n' "$candidate"
+    printf '%s\0' "$candidate"
 }
 
 # escape_for_record TEXT
@@ -146,6 +146,32 @@ unescape_from_record() {
     printf '%b' "$1"
 }
 
+# Refuse linked or lexically noncanonical paths. This is a precheck, not
+# a guarantee against concurrent filesystem changes by another process.
+canonical_path() {
+    local resolved
+    IFS= read -r -d '' resolved < <(realpath -zm -- "$1") &&
+        [[ "$resolved" == "$1" ]]
+}
+
+private_directory() {
+    local mode
+    [[ -d "$1" && ! -L "$1" && -O "$1" ]] || return 1
+    canonical_path "$1" || return 1
+    mode=$(stat -c %a -- "$1") || return 1
+    [[ "$mode" =~ ^[0-7]{3,4}$ ]] && (( (8#$mode & 0022) == 0 ))
+}
+
+private_regular() {
+    local mode links
+    [[ -f "$1" && ! -L "$1" && -O "$1" ]] || return 1
+    canonical_path "$1" || return 1
+    mode=$(stat -c %a -- "$1") || return 1
+    links=$(stat -c %h -- "$1") || return 1
+    [[ "$links" == 1 && "$mode" =~ ^[0-7]{3,4}$ ]] &&
+        (( (8#$mode & 0022) == 0 ))
+}
+
 # safe_move SRC DEST_DIR DRY_RUN(0|1)
 #
 # The ONLY function in this project permitted to move a file. Centralizing
@@ -180,7 +206,9 @@ safe_move() {
 
     filename="${src##*/}"
 
-    if [[ -L "$dest_dir" || ( -e "$dest_dir" && ! -d "$dest_dir" ) ]]; then
+    if [[ ! -f "$src" || -L "$src" ]] || ! canonical_path "$src" ||
+       ! canonical_path "$dest_dir" ||
+       [[ -L "$dest_dir" || ( -e "$dest_dir" && ! -d "$dest_dir" ) ]]; then
         SAFE_MOVE_REASON="unsafe destination directory $dest_dir"
         return 1
     fi
@@ -194,7 +222,7 @@ safe_move() {
         fi
     fi
 
-    if ! dest="$(unique_destination "$dest_dir" "$filename")"; then
+    if ! IFS= read -r -d '' dest < <(unique_destination "$dest_dir" "$filename"); then
         SAFE_MOVE_REASON="too many name collisions in $dest_dir"
         return 1
     fi
