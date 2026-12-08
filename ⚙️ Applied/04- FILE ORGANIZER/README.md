@@ -14,14 +14,13 @@ runaway self-recursion.
 - **Type-based categorization** — Images, Videos, Audio, Documents,
   Spreadsheets, Presentations, Archives, Code, Disk Images, Packages,
   and Others, all easily extended via config.
-- **Dry-run mode** (`--dry-run`) — see exactly what would happen, with
-  zero filesystem changes.
+- **Dry-run mode** (`--dry-run`) — preview planned moves without changing target files, logs or history.
 - **Recursive mode** (`--recursive`) — scans subdirectories, and is
   structurally prevented from re-scanning its own output folders.
-- **Never overwrites files** — automatic `name_1.ext`, `name_2.ext`
+- **No-overwrite moves** — automatic `name_1.ext`, `name_2.ext`
   duplicate resolution, plus a `mv -n` safety net against race
   conditions.
-- **Safe with any filename** — spaces, parentheses, brackets, quotes,
+- **Quoted filename handling** — spaces, parentheses, brackets, quotes,
   `&`, `!`, unicode. Iteration uses NUL-delimited `find -print0`, never
   a naive `for f in $(ls ...)`.
 - **Hidden files protected by default** — dotfiles/dotdirs are never
@@ -32,7 +31,7 @@ runaway self-recursion.
 - **Configurable** — extension → category mapping, log location, and
   duplicate-resolution limits are all overridable via
   `config/organizer.conf` without editing the script.
-- **Tested** — a 16-test suite covering categorization, duplicates,
+- **Tested** — a regression suite covering categorization, duplicates,
   special filenames, dry-run, recursion, hidden files, permission
   errors, symlink safety, config errors, SIGINT interruption, and undo
   with tab/newline filenames, run entirely inside `mktemp` sandboxes.
@@ -45,7 +44,7 @@ runaway self-recursion.
 
 ```
 $ organizer ~/Downloads --dry-run
-DRY RUN — no files will be modified
+DRY RUN — no target files will be modified
 
 photo.jpg                      -> Images/
 movie.mp4                      -> Videos/
@@ -55,7 +54,7 @@ project.zip                    -> Archives/
 ========== ORGANIZATION COMPLETE ==========
 
 Files scanned:      4
-Files moved:        4
+Files planned:        4
 Files skipped:      0
 Errors:             0
 
@@ -64,7 +63,7 @@ Documents:          1
 Images:             1
 Videos:             1
 
-Dry run complete. No files were modified.
+Dry run complete. No target files were modified.
 ```
 
 ## Installation
@@ -153,13 +152,13 @@ immediately (exit `5`) rather than silently falling back to defaults.
 
 ## Logging
 
-Every run writes `TARGET_DIR/logs/organizer_<timestamp>.log`:
+Each real run creates a unique private log `TARGET_DIR/logs/organizer_<random>.log` (mode 600); dry-run creates no target log or journal:
 
 ```
 2026-09-09 14:30:12 | MOVE   | /home/user/Downloads/photo.jpg | /home/user/Downloads/Images/photo.jpg | SUCCESS
 ```
 
-Only paths, actions, and status are logged — never file contents.
+Logs contain paths, actions and status; filenames can themselves be sensitive. Keep logs private.
 
 ## Undo / Recovery
 
@@ -177,7 +176,7 @@ limitations.
 ./tests/test_organizer.sh
 ```
 
-Runs 16 tests inside `mktemp -d` sandboxes — your real files are never
+Runs the regression suite inside `mktemp -d` sandboxes — your real files are never
 touched, and the sandboxes are cleaned up automatically. The suite prints
 its own assertion count and summary. It covers categorization, unknown
 extensions, duplicate filenames, special/unicode filenames, dry-run
@@ -203,10 +202,10 @@ practice is treated as a first-class concern, not an afterthought:
   safe way to handle arbitrary filenames in Bash (handles spaces,
   newlines, unicode — everything except NUL, which can't appear in a
   Unix filename).
-- **No command injection surface** — filenames are never passed through
+- **Quoted file operations** — filenames are never passed through
   `eval`, and are never interpolated into a command string; they're
   always passed as discrete, quoted arguments.
-- **No overwrite, ever** — a pre-move existence check plus `mv -n`
+- **No-overwrite file moves** — a pre-move existence check plus `mv -n`
   (`--no-clobber`) as a second layer of defense against a
   check-then-act (TOCTOU) race.
 - **Symlink caution** — `find` runs without `-L`, so it never follows
@@ -236,7 +235,9 @@ practice is treated as a first-class concern, not an afterthought:
   explicitly: an interrupted run is reported as interrupted (exit `130`
   or `143`), never silently reported as a successful completion. Files
   already moved before the interruption stay correctly moved and
-  logged; nothing else is touched, and nothing is lost or duplicated.
+  logged when the journal write succeeds. A crash or write failure between the move and journal append can leave a move unrecorded.
+
+Undo rejects `--dry-run` combinations, malformed journals, paths outside the selected target and symlinked path components. It does not authenticate a journal against deliberate same-user tampering. Only operate in trusted, user-owned directories; do not use concurrently or with elevated privileges. Filesystem races remain possible between checks and moves. A preview does not reserve destinations and cannot guarantee the exact outcome of a later run.
 
 This is a student portfolio project, not production software — see
 [Future Improvements](#future-improvements) for known limitations. Run
@@ -257,7 +258,7 @@ linux-file-organizer/
 ├── config/
 │   └── organizer.conf       # User-overridable settings
 ├── tests/
-│   └── test_organizer.sh    # 16-test suite, sandboxed with mktemp
+│   └── test_organizer.sh    # regression suite, sandboxed with mktemp
 ├── docs/
 │   └── usage.md              # Full usage guide
 ├── logs/                    # Created per-run; contents gitignored

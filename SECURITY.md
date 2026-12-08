@@ -15,7 +15,7 @@ This is a collection of educational Linux and Bash projects, not production secu
 
 ## Reporting a vulnerability
 
-For a potential vulnerability, use GitHub's private vulnerability reporting feature if it is enabled, or contact the maintainer at the existing reporting address: tkapilesh2008@gmail.com. Include the affected project, relevant commit, impact and safe reproduction steps. Do not post credentials, personal data or exploitable details in a public issue.
+For a potential vulnerability, use [GitHub private vulnerability reporting](https://github.com/Kapilesh-T/Linux-Projects/security/advisories/new) if enabled. If it is unavailable, ask the maintainer for a private reporting channel without disclosing technical details in public. Include the affected project, commit, impact and safe reproduction steps privately. Do not post credentials, personal data or exploitable details in a public issue.
 
 For ordinary bugs and documentation problems, use [repository issues](https://github.com/Kapilesh-T/Linux-Projects/issues). There is no formal response-time commitment.
 
