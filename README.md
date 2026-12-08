@@ -10,8 +10,7 @@ A first-year engineering learning portfolio for Linux administration, Bash scrip
 | Foundational | [02 — Linux Cheatsheet](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md) | Reference notes on navigation, filesystems, permissions, processes, networking, users and groups, storage, packages, shell scripting and security. |
 | Applied | [03 — System Reporter](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md) | Reporting on OS, CPU, memory, disk, network, users, connectivity and top processes. |
 | Applied | [04 — File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | File categorization, dry-run, recursive processing, logging, undo, modular Bash code and a regression test suite. |
-
-**Project 05 — User and Group Management:** [preliminary archive](%E2%9A%99%EF%B8%8F%20Applied/05-Linux-User-Group-Management-Reviewed.zip). Final extracted source, project-specific CI and integration into this index are pending. Treat the archive as a draft, not a verified release.
+| Applied | [05 — User and Group Management](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md) | Lab-scoped account administration, local-record validation, dry-run safeguards, fixture and isolated lifecycle tests. |
 
 ## Getting started
 
@@ -35,13 +34,13 @@ Open the README for the project you want to explore. Follow its requirements and
 - Test file-moving operations in a disposable directory with sample files first. Use the File Organizer's dry-run option and keep backups of important data.
 - The Password Generator's optional file output stores passwords in plaintext. Avoid saving real credentials through that feature or committing generated passwords.
 - Review scripts before execution; use ordinary user privileges unless a specific operation requires otherwise.
-- Regression tests are included for the File Organizer and Password Generator. Repository CI checks Bash syntax and ShellCheck and runs these suites. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results. ZIP contents are not covered by these checks.
+- Regression tests are included for the File Organizer, Password Generator and User and Group Management. The dedicated Project 05 workflow also defines disposable container integration checks. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results; consult project-specific test reports for scope and limitations.
 - The scripts are learning projects, some developed with AI assistance. Review and independently test the code before relying on it.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting and project scope.
 
 ## Planned learning projects
 
-After integrating Project 05, the remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
+The remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
 
 These are planned learning topics, not completed implementations. Network and security exercises are limited to systems you own or are explicitly authorized to test.
 
