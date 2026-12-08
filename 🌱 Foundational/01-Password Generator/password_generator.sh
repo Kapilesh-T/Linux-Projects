@@ -91,29 +91,39 @@ show_strength() {
 # guaranteed at least one upper/lower/digit/special, fills the rest from
 # the combined pool, then shuffles everything so the guaranteed chars
 # aren't always sitting at the start.
+# Filter finite random chunks rather than truncating an infinite pipe.
+random_chars() {
+    local alphabet=$1 count=$2 chunk result='' attempt=0
+    while (( ${#result} < count && attempt < 32 )); do
+        if ! chunk=$(set -o pipefail; head -c 256 /dev/urandom | tr -dc "$alphabet"); then
+            return 1
+        fi
+        result+=$chunk
+        attempt=$((attempt + 1))
+    done
+    (( ${#result} >= count )) || return 1
+    printf '%s' "${result:0:count}"
+}
+
 generate_password() {
     local length="$1"
     local char_upper char_lower char_digit char_special char_rest combined password
 
-    char_upper=$(tr -dc "$UPPERCASE" < /dev/urandom | head -c 1)
-    char_lower=$(tr -dc "$LOWERCASE" < /dev/urandom | head -c 1)
-    char_digit=$(tr -dc "$DIGITS"    < /dev/urandom | head -c 1)
-    char_special=$(tr -dc "$SPECIAL" < /dev/urandom | head -c 1)
-
-    local remaining=$(( length - 4 ))
-    char_rest=$(tr -dc "$ALL_CHARS" < /dev/urandom | head -c "$remaining")
-
+    char_upper=$(random_chars "$UPPERCASE" 1) || return 1
+    char_lower=$(random_chars "$LOWERCASE" 1) || return 1
+    char_digit=$(random_chars "$DIGITS" 1) || return 1
+    char_special=$(random_chars "$SPECIAL" 1) || return 1
+    char_rest=$(random_chars "$ALL_CHARS" "$((length - 4))") || return 1
     combined="${char_upper}${char_lower}${char_digit}${char_special}${char_rest}"
-    password=$(printf '%s' "$combined" | fold -w1 | shuf | tr -d '
-')
+    if ! password=$(set -o pipefail; printf '%s\n' "$combined" | fold -w1 | shuf | tr -d '\n'); then
+        return 1
+    fi
     if [[ "${#password}" != "$length" ||
           ! "$password" =~ [A-Z] || ! "$password" =~ [a-z] ||
           ! "$password" =~ [0-9] || ! "$password" =~ [^A-Za-z0-9] ]]; then
-        echo "Error: random password generation failed." >&2
         return 1
     fi
-    printf '%s
-' "$password"
+    printf '%s\n' "$password"
 }
 
 # tries xclip/xsel on Linux, clip.exe on Git Bash/Windows, and just
@@ -135,12 +145,10 @@ copy_to_clipboard() {
         return 1
     fi
     if ! printf '%s' "$password" | "${command_args[@]}"; then
-        printf 'Error: clipboard copy failed (%s).
-' "$backend" >&2
+        printf 'Error: clipboard copy failed (%s).\n' "$backend" >&2
         return 1
     fi
-    printf 'Password copied to clipboard (%s).
-' "$backend"
+    printf 'Password copied to clipboard (%s).\n' "$backend"
 }
 
 # saves to generated_password.txt, asking to append/overwrite if it
@@ -227,6 +235,7 @@ while true; do
     echo ""
 
     if ! PASSWORD=$(generate_password "$LENGTH"); then
+        echo "Error: random password generation failed." >&2
         exit 1
     fi
 
