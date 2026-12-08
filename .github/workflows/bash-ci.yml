@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Install ShellCheck
@@ -17,6 +17,7 @@ jobs:
       - name: Bash syntax and ShellCheck
         shell: bash
         run: |
+          set -euo pipefail
           while IFS= read -r -d '' file; do
             bash -n "$file"
             (cd "$(dirname "$file")" && shellcheck -S warning -x "$(basename "$file")")
