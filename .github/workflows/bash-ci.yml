@@ -28,3 +28,6 @@ jobs:
       - name: Password generator regression tests
         shell: bash
         run: bash '🌱 Foundational/01-Password Generator/tests/test_password_generator.sh'
+      - name: System Reporter regression tests
+        shell: bash
+        run: bash '⚙️ Applied/03- SYSTEM REPORTER/tests/test_sysreport.sh'

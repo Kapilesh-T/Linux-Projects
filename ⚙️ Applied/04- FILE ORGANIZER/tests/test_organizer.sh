@@ -483,6 +483,139 @@ test_symlink_destination_rejected() {
     rm -rf -- "$dir" "$outside"
 }
 
+
+# The preview must not create logs or replace a previous history pointer.
+test_dry_run_preserves_history() {
+    run_test "preview does not modify target or history"
+    local dir before after rc=0
+    dir="$(new_sandbox)"
+    touch "$dir/first.jpg"
+    "$ORGANIZER" "$dir" --dry-run >/dev/null
+    assert_not_exists "$dir/logs" "dry-run creates no log directory"
+    "$ORGANIZER" "$dir" >/dev/null
+    before="$(sha256sum "$dir/logs/.history/LATEST")"
+    touch "$dir/second.jpg"
+    "$ORGANIZER" "$dir" --dry-run >/dev/null
+    after="$(sha256sum "$dir/logs/.history/LATEST")"
+    assert_eq "$before" "$after" "preview preserves previous journal"
+    "$ORGANIZER" "$dir" --undo --dry-run >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "1" "undo plus dry-run rejected"
+    assert_exists "$dir/Images/first.jpg" "combined flags do not restore files"
+    "$ORGANIZER" "$dir" --undo >/dev/null
+    assert_exists "$dir/first.jpg" "previous real run remains undoable"
+    rm -rf -- "$dir"
+}
+
+test_unsafe_history_refused() {
+    run_test "undo refuses history paths outside target and symlinked parents"
+    local dir outside run_file rc=0
+    dir="$(new_sandbox)"
+    outside="$(new_sandbox)"
+    touch "$dir/photo.jpg" "$outside/canary"
+    "$ORGANIZER" "$dir" >/dev/null
+    run_file="$(cat "$dir/logs/.history/LATEST")"
+    printf '%s\t%s\t2026-01-01 00:00:00\n' "$dir/foreign.jpg" "$outside/canary" >>"$run_file"
+    "$ORGANIZER" "$dir" --undo >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "4" "unsafe journal refused"
+    assert_exists "$outside/canary" "outside file untouched"
+    assert_exists "$dir/Images/photo.jpg" "entire journal rejected before restoring"
+    ln -s "$outside" "$dir/link"
+    printf '%s\t%s\t2026-01-01 00:00:00\n' "$dir/link/restored.jpg" "$dir/Images/photo.jpg" >"$run_file"
+    rc=0
+    "$ORGANIZER" "$dir" --undo >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "4" "symlinked parent refused"
+    assert_not_exists "$outside/restored.jpg" "no restore through symlink"
+    rm -rf -- "$dir" "$outside"
+}
+
+test_private_logging() {
+    run_test "logs and journals are unique, private and refuse symlink directories"
+    local dir outside first second rc=0
+    dir="$(new_sandbox)"
+    outside="$(new_sandbox)"
+    ln -s "$outside" "$dir/logs"
+    touch "$dir/photo.jpg"
+    "$ORGANIZER" "$dir" >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "3" "linked log directory refused"
+    assert_exists "$dir/photo.jpg" "file not moved when logging is unsafe"
+    assert_eq "$(find "$outside" -mindepth 1 | wc -l | tr -d ' ')" "0" "outside log directory unchanged"
+    rm -- "$dir/logs"
+    "$ORGANIZER" "$dir" >/dev/null
+    first="$(cat "$dir/logs/.history/LATEST")"
+    touch "$dir/second.jpg"
+    "$ORGANIZER" "$dir" >/dev/null
+    second="$(cat "$dir/logs/.history/LATEST")"
+    if [[ "$first" != "$second" && -f "$first" && -f "$second" ]]; then
+        pass "two real runs retain distinct journal files"
+    else
+        fail "journal name collision"
+    fi
+    assert_eq "$(stat -c %a "$second")" "600" "journal has private permissions"
+    assert_eq "$(stat -c %a "$dir/logs/.history/LATEST")" "600" "pointer has private permissions"
+    rm -rf -- "$dir" "$outside"
+}
+
+test_trailing_newline_and_dot() {
+    run_test "filenames ending in a newline or dot survive moves and undo"
+    local dir name
+    dir="$(new_sandbox)"
+    name= --------------------------------------------------
+main() {
+    if [[ ! -x "$ORGANIZER" ]]; then
+        chmod +x "$ORGANIZER"
+    fi
+
+    test_basic_categorization
+    test_unknown_extension
+    test_duplicate_filenames
+    test_special_filenames
+    test_dry_run
+    test_invalid_directory
+    test_recursive_mode
+    test_hidden_files_skipped
+    test_permission_error_is_nonfatal
+    test_undo
+    test_undo_conflict
+    test_empty_target_dir_rejected
+    test_tab_newline_filenames_roundtrip_through_undo
+    test_missing_explicit_config_errors
+    test_symlinks_never_touched
+    test_symlink_destination_rejected
+    test_dry_run_preserves_history
+    test_unsafe_history_refused
+    test_private_logging
+    test_trailing_newline_and_dot
+    test_sigint_reported_accurately
+
+    echo
+    echo "========== TEST SUMMARY =========="
+    echo "Tests run:    $TESTS_RUN"
+    echo "Assertions passed: $TESTS_PASSED"
+    echo "Assertions failed: ${#FAILURES[@]}"
+
+    if [[ "${#FAILURES[@]}" -gt 0 ]]; then
+        echo
+        echo "Failed assertions:"
+        printf '  - %s\n' "${FAILURES[@]}"
+        exit 1
+    fi
+
+    echo
+    echo "All tests passed."
+}
+
+main "$@"
+end.txt\n'
+    touch "$dir/$name" "$dir/trailing."
+    "$ORGANIZER" "$dir" >/dev/null
+    assert_exists "$dir/Others/$name" "trailing newline preserved"
+    assert_exists "$dir/Others/trailing." "empty extension categorized"
+    "$ORGANIZER" "$dir" --undo >/dev/null
+    assert_exists "$dir/$name" "undo preserves trailing newline"
+    assert_exists "$dir/trailing." "undo preserves trailing dot"
+    rm -rf -- "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
