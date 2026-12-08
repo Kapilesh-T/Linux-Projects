@@ -36,12 +36,10 @@ runaway self-recursion.
   special filenames, dry-run, recursion, hidden files, permission
   errors, symlink safety, config errors, SIGINT interruption, and undo
   with tab/newline filenames, run entirely inside `mktemp` sandboxes.
-  Run them with `./tests/test_organizer.sh` (ShellCheck is not
-  installed in this environment, so I cannot verify the ShellCheck
-  claim here).
-- **ShellCheck-friendly** — written with ShellCheck-style static
-  analysis in mind; shellcheck is a development-time check only and is
-  not needed to run the tool.
+  Run them with `./tests/test_organizer.sh`.
+- **Static analysis** — the repository workflow runs Bash syntax checks,
+  ShellCheck and the regression suite. See the [CI history](https://github.com/Kapilesh-T/Linux-Projects/actions)
+  for actual results. ShellCheck is not a runtime dependency.
 
 ## Demo
 
