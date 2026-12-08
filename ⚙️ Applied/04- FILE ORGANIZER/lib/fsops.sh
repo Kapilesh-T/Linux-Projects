@@ -35,38 +35,30 @@ _ORGANIZER_FSOPS_LOADED=1
 #     loop forever.
 discover_files() {
     local target_dir="$1" recursive="$2" include_hidden="$3"
-    local -a prune_args=()
-    local cat
-
-    # Build a -path .../CategoryName -prune -o ... clause for every
-    # known category, so find never descends into them.
+    local -a prune_args=() hidden_args=() depth_args=()
+    local cat relative
     while IFS= read -r cat; do
-        prune_args+=(-path "${target_dir}/${cat}" -prune -o)
+        prune_args+=(-path "./$cat" -prune -o)
     done < <(all_category_names)
-    prune_args+=(-path "${target_dir}/${LOG_DIR_NAME:-logs}" -prune -o)
-
-    local -a hidden_args=()
+    prune_args+=(-path "./${LOG_DIR_NAME:-logs}" -prune -o)
     if [[ "$include_hidden" -ne 1 ]]; then
-        # Exclude any path component starting with '.' at any depth.
         hidden_args=(-not -path '*/.*')
     fi
-
-    local -a depth_args=()
     if [[ "$recursive" -ne 1 ]]; then
         depth_args=(-maxdepth 1)
     fi
-
-    # -L intentionally omitted: symlinked directories are NOT followed.
-    # Following symlinks during a recursive organize could walk outside
-    # the target directory tree entirely, which is an unacceptable risk
-    # for a tool that moves files. This is documented in the README.
-    find "$target_dir" "${depth_args[@]}" "${prune_args[@]}" \
-        -type f "${hidden_args[@]}" -print0
+    # Relative find patterns avoid interpreting target-directory names as globs.
+    (cd -- "$target_dir" &&
+        find . "${depth_args[@]}" "${prune_args[@]}" \
+            -type f "${hidden_args[@]}" -print0) |
+        while IFS= read -r -d '' relative; do
+            printf '%s/%s\0' "$target_dir" "${relative#./}"
+        done
 }
 
 # unique_destination DEST_DIR FILENAME
 #
-# Prints a path inside DEST_DIR that does not currently exist, based on
+# Prints a NUL-terminated path inside DEST_DIR that does not exist, based on
 # FILENAME. If DEST_DIR/FILENAME is free, prints it unchanged. Otherwise
 # tries FILENAME with _1, _2, ... inserted before the extension until a
 # free name is found (photo.jpg -> photo_1.jpg -> photo_2.jpg ...).
