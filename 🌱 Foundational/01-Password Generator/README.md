@@ -10,7 +10,7 @@ the clipboard or save it to a file.
 * Random characters from `/dev/urandom`
 * Guarantees at least one uppercase, lowercase, digit, and special
   character in every password
-* Strength indicator based on length
+* Length-based educational strength indicator (not an entropy estimate or security guarantee)
 * Clipboard copy (`xclip` / `xsel` on Linux, `clip` on Windows)
 * Save or append to `generated_password.txt`
 * Loop to generate several passwords per run
@@ -47,6 +47,10 @@ Example session (trimmed):
   Password : K7#mQ2@xL9!pW
   Strength : ███████░░░  Strong
 ```
+
+## Testing and limitations
+
+Run `bash tests/test_password_generator.sh` from this directory. The regression suite uses synthetic passwords and a stub clipboard backend; a failed clipboard copy or file save is reported and produces a nonzero session exit status. The plaintext save feature is for trusted private directories only. Clipboard contents may be retained by other applications; use a password manager for real credentials.
 
 ## Notes
 

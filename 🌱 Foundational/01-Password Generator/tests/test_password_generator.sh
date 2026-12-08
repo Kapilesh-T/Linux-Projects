@@ -11,8 +11,37 @@ printf '08\nno\nyes\nno\n' | timeout 15 bash "$script" >/dev/null
 rm -- generated_password.txt
 printf 'sentinel\n' > protected.txt
 ln -s protected.txt generated_password.txt
-printf '16\nno\nyes\nno\n' | timeout 15 bash "$script" >/dev/null 2>&1
+rc=0
+printf '16\nno\nyes\nno\n' | timeout 15 bash "$script" >/dev/null 2>&1 || rc=$?
+[[ "$rc" == 1 ]]
 [[ "$(cat protected.txt)" == sentinel ]]
 [[ -L generated_password.txt ]]
 timeout 5 bash "$script" </dev/null >/dev/null
+# A stub backend prevents access to the real clipboard.
+mkdir -p "$tmp/stub"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/stub/xclip"
+chmod +x "$tmp/stub/xclip"
+rc=0
+printf '16\nyes\nno\nno\n' | PATH="$tmp/stub:$PATH" timeout 15 bash "$script" >"$tmp/clipboard.out" 2>&1 || rc=$?
+[[ "$rc" == 1 ]]
+grep -q 'clipboard copy failed' "$tmp/clipboard.out"
+if grep -q 'Password copied to clipboard' "$tmp/clipboard.out"; then
+    echo 'Incorrect clipboard success message' >&2
+    exit 1
+fi
+rm -- generated_password.txt
+for length in 4 128; do
+    printf '%s\nno\nyes\nno\n' "$length" | timeout 15 bash "$script" >/dev/null 2>&1
+    password="$(awk '{print $NF}' generated_password.txt)"
+    [[ "${#password}" == "$length" ]]
+    [[ "$password" =~ [A-Z] && "$password" =~ [a-z] && "$password" =~ [0-9] && "$password" =~ [^A-Za-z0-9] ]]
+    rm -- generated_password.txt
+done
+printf '#!/bin/sh\nexit 1\n' >"$tmp/stub/shuf"
+chmod +x "$tmp/stub/shuf"
+rc=0
+printf '16\nno\nyes\nno\n' | PATH="$tmp/stub:$PATH" timeout 15 bash "$script" >"$tmp/random.out" 2>&1 || rc=$?
+[[ "$rc" == 1 && ! -e generated_password.txt ]]
+grep -q 'random password generation failed' "$tmp/random.out"
 echo 'Password generator regression checks passed.'
+

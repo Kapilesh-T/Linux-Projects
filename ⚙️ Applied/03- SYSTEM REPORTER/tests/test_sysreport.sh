@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Run only with synthetic output files and no external connectivity probe.
+set -euo pipefail
+script="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/sysreport.sh"
+tmp="$(mktemp -d)"
+trap 'rm -rf -- "$tmp"' EXIT
+
+bash "$script" -h >"$tmp/help"
+grep -q 'offline mode' "$tmp/help"
+for option in -z -o unexpected; do
+    rc=0
+    bash "$script" "$option" >/dev/null 2>&1 || rc=$?
+    [[ "$rc" == 1 ]]
+done
+bash "$script" -n -o "$tmp/report" >/dev/null
+[[ "$(stat -c %a "$tmp/report")" == 600 ]]
+grep -q 'External probe skipped' "$tmp/report"
+grep -q 'SYSTEM INFORMATION REPORT' "$tmp/report"
+printf 'sentinel\n' >"$tmp/existing"
+ln -s "$tmp/existing" "$tmp/link"
+for target in "$tmp/existing" "$tmp/link" "$tmp/missing/report"; do
+    rc=0
+    bash "$script" -n -o "$target" >/dev/null 2>&1 || rc=$?
+    [[ "$rc" == 1 ]]
+done
+[[ "$(cat "$tmp/existing")" == sentinel && -L "$tmp/link" ]]
+[[ -z "$(find "$tmp" -maxdepth 1 -name '.sysreport.*' -print)" ]]
+mkdir "$tmp/stub"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/stub/ping"
+chmod +x "$tmp/stub/ping"
+PATH="$tmp/stub:$PATH" bash "$script" -o "$tmp/failed-probe" >/dev/null
+grep -q 'ICMP probe failed; internet status unknown' "$tmp/failed-probe"
+ln -s "$tmp/no-target" "$tmp/broken-link"
+rc=0
+bash "$script" -n -o "$tmp/broken-link" >/dev/null 2>&1 || rc=$?
+[[ "$rc" == 1 && -L "$tmp/broken-link" && ! -e "$tmp/no-target" ]]
+echo 'System Reporter regression checks passed.'
+

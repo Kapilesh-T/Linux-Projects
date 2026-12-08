@@ -10,6 +10,7 @@
 # ! inside a string can trigger "event not found" in Git Bash if history
 # expansion is on, so turn it off just in case.
 set +H
+export LC_ALL=C
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -90,42 +91,64 @@ show_strength() {
 # guaranteed at least one upper/lower/digit/special, fills the rest from
 # the combined pool, then shuffles everything so the guaranteed chars
 # aren't always sitting at the start.
+# Filter finite random chunks rather than truncating an infinite pipe.
+random_chars() {
+    local alphabet=$1 count=$2 chunk result='' attempt=0
+    while (( ${#result} < count && attempt < 32 )); do
+        if ! chunk=$(set -o pipefail; head -c 256 /dev/urandom | tr -dc "$alphabet"); then
+            return 1
+        fi
+        result+=$chunk
+        attempt=$((attempt + 1))
+    done
+    (( ${#result} >= count )) || return 1
+    printf '%s' "${result:0:count}"
+}
+
 generate_password() {
     local length="$1"
     local char_upper char_lower char_digit char_special char_rest combined password
 
-    char_upper=$(tr -dc "$UPPERCASE" < /dev/urandom | head -c 1)
-    char_lower=$(tr -dc "$LOWERCASE" < /dev/urandom | head -c 1)
-    char_digit=$(tr -dc "$DIGITS"    < /dev/urandom | head -c 1)
-    char_special=$(tr -dc "$SPECIAL" < /dev/urandom | head -c 1)
-
-    local remaining=$(( length - 4 ))
-    char_rest=$(tr -dc "$ALL_CHARS" < /dev/urandom | head -c "$remaining")
-
+    char_upper=$(random_chars "$UPPERCASE" 1) || return 1
+    char_lower=$(random_chars "$LOWERCASE" 1) || return 1
+    char_digit=$(random_chars "$DIGITS" 1) || return 1
+    char_special=$(random_chars "$SPECIAL" 1) || return 1
+    char_rest=$(random_chars "$ALL_CHARS" "$((length - 4))") || return 1
     combined="${char_upper}${char_lower}${char_digit}${char_special}${char_rest}"
-    password=$(echo "$combined" | fold -w1 | shuf | tr -d '\n')
-
-    echo "$password"
+    if ! password=$(set -o pipefail; printf '%s\n' "$combined" | fold -w1 | shuf | tr -d '\n'); then
+        return 1
+    fi
+    if [[ "${#password}" != "$length" ||
+          ! "$password" =~ [A-Z] || ! "$password" =~ [a-z] ||
+          ! "$password" =~ [0-9] || ! "$password" =~ [^A-Za-z0-9] ]]; then
+        return 1
+    fi
+    printf '%s\n' "$password"
 }
 
 # tries xclip/xsel on Linux, clip.exe on Git Bash/Windows, and just
 # skips it with a message if none of those are installed
 copy_to_clipboard() {
-    local password="$1"
-
+    local password="$1" backend
+    local -a command_args
     if command -v xclip &>/dev/null; then
-        echo -n "$password" | xclip -selection clipboard
-        echo -e "  ${GREEN}✔ Password copied to clipboard (xclip).${RESET}"
+        backend=xclip
+        command_args=(xclip -selection clipboard)
     elif command -v xsel &>/dev/null; then
-        echo -n "$password" | xsel --clipboard --input
-        echo -e "  ${GREEN}✔ Password copied to clipboard (xsel).${RESET}"
+        backend=xsel
+        command_args=(xsel --clipboard --input)
     elif command -v clip &>/dev/null; then
-        echo -n "$password" | clip
-        echo -e "  ${GREEN}✔ Password copied to clipboard (clip).${RESET}"
+        backend=clip
+        command_args=(clip)
     else
-        echo -e "  ${YELLOW}⚠ No clipboard tool found (xclip/xsel/clip). Skipping clipboard copy.${RESET}"
-        echo -e "  ${YELLOW}  On Linux, install one with: sudo apt install xclip${RESET}"
+        echo "Warning: no supported clipboard tool found." >&2
+        return 1
     fi
+    if ! printf '%s' "$password" | "${command_args[@]}"; then
+        printf 'Error: clipboard copy failed (%s).\n' "$backend" >&2
+        return 1
+    fi
+    printf 'Password copied to clipboard (%s).\n' "$backend"
 }
 
 # saves to generated_password.txt, asking to append/overwrite if it
@@ -182,13 +205,24 @@ save_password() {
     umask "$old_umask"
 }
 
-show_banner
+for tool in tr head fold shuf; do
+    if ! command -v "$tool" >/dev/null; then
+        printf 'Error: required tool unavailable: %s\n' "$tool" >&2
+        exit 1
+    fi
+done
+if [[ ! -r /dev/urandom ]]; then
+    echo "Error: random source unavailable." >&2
+    exit 1
+fi
 
+show_banner
+had_error=0
 while true; do
 
     while true; do
         echo -ne "  Enter desired password length ${BOLD}(4 - 128)${RESET}: "
-        read -r LENGTH || exit 0
+        read -r LENGTH || exit "$had_error"
         if validate_input "$LENGTH"; then
             while [[ "$LENGTH" == 0?* ]]; do LENGTH="${LENGTH#0}"; done
             break
@@ -200,7 +234,10 @@ while true; do
     echo -e "  ${BLUE}Generating your password...${RESET}"
     echo ""
 
-    PASSWORD=$(generate_password "$LENGTH")
+    if ! PASSWORD=$(generate_password "$LENGTH"); then
+        echo "Error: random password generation failed." >&2
+        exit 1
+    fi
 
     echo -e "${BOLD}  ╔══════════════════════════════════════════╗${RESET}"
     echo -e "${BOLD}  ║${RESET}  Password : ${GREEN}${BOLD}${PASSWORD}${RESET}"
@@ -212,7 +249,9 @@ while true; do
     read -r CLIP_CHOICE
     CLIP_CHOICE=$(echo "$CLIP_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$CLIP_CHOICE" = "yes" ] || [ "$CLIP_CHOICE" = "y" ]; then
-        copy_to_clipboard "$PASSWORD"
+        if ! copy_to_clipboard "$PASSWORD"; then
+            had_error=1
+        fi
     fi
 
     echo ""
@@ -221,7 +260,9 @@ while true; do
     read -r SAVE_CHOICE
     SAVE_CHOICE=$(echo "$SAVE_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$SAVE_CHOICE" = "yes" ] || [ "$SAVE_CHOICE" = "y" ]; then
-        save_password "$PASSWORD"
+        if ! save_password "$PASSWORD"; then
+            had_error=1
+        fi
     else
         echo -e "  ${YELLOW}Password was not saved to file.${RESET}"
     fi
@@ -243,3 +284,4 @@ while true; do
     echo ""
 
 done
+exit "$had_error"

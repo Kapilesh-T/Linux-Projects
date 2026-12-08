@@ -292,3 +292,7 @@ The preceding sections are historical local test evidence. Hosted CI subsequentl
 | Kali rolling container | 5.3.15 | 89/89 | 20/20 |
 
 Bash syntax and ShellCheck passed in the static job. Total: 416 passing check executions (356 regression and 60 lifecycle), not 416 distinct cases. The hosted integration jobs used disposable containers with no host account database mounts. Full booted VMs, external NSS, PAM/SSH authentication and developer understanding remain outside this evidence.
+
+## Container supply-chain follow-up
+
+The three workflow base images are now pinned to the manifest digests observed in successful main-branch run [48011857450](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/48011857450). Package installation remains intentionally current against distribution repositories, so the full build is not bit-for-bit reproducible. Review and update the digests periodically to receive base-image security fixes. Consult workflow history for results on each new commit.

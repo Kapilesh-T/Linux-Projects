@@ -84,8 +84,7 @@ chmod +x sysreport.sh
 ./sysreport.sh -h
 ```
 
-Note: like standard shell redirection, `-o` will silently overwrite the
-target file if it already exists.
+The `-o` option refuses existing paths, including symlinks. It creates a private report (mode 600) using a temporary file and no-overwrite publication. Choose a new filename.
 
 Pressing `Ctrl+C` at any point exits cleanly with a short message instead of
 leaving a half-finished report or a raw interrupt trace.
@@ -105,6 +104,10 @@ A few small helper functions are shared across sections:
 - `print_section_title` — prints the `---- TITLE ----` banner used above
   every section.
 - `log_info` — prints progress messages, only shown in verbose (`-v`) mode.
+
+## Testing and privacy
+
+Run `bash tests/test_sysreport.sh` from this project directory. The suite uses a temporary directory, checks argument errors, private output and overwrite refusal, and runs with `-n` (no external ICMP probe). Use `./sysreport.sh -n` for offline reporting. Reports can contain hostnames, IP addresses, usernames and process information: redact before sharing.
 
 ## Known limitations
 

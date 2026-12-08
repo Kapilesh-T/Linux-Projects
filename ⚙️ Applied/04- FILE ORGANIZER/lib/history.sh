@@ -17,29 +17,25 @@ _ORGANIZER_HISTORY_LOADED=1
 ORGANIZER_HISTORY_DIR=""
 ORGANIZER_HISTORY_FILE=""
 
-# init_history LOG_DIR
-#
-# Sets up LOG_DIR/.history/<run_id>.tsv as this run's transaction file,
-# and updates LOG_DIR/.history/LATEST to point at it (used by --undo to
-# find "the most recent run" without needing to sort filenames).
+# Initialize unique private journal and replace LATEST atomically.
 init_history() {
-    local log_dir="$1"
-    local ts
-    ts="$(date '+%Y%m%d_%H%M%S')"
-
-    ORGANIZER_HISTORY_DIR="${log_dir}/.history"
-    mkdir -p -- "$ORGANIZER_HISTORY_DIR" 2>/dev/null || {
-        echo "warning: could not create history directory; --undo will not be available for this run" >&2
+    local log_dir="$1" pointer_tmp pointer
+    ORGANIZER_HISTORY_DIR="$log_dir/.history"
+    if [[ ! -e "$ORGANIZER_HISTORY_DIR" && ! -L "$ORGANIZER_HISTORY_DIR" ]]; then
+        (umask 077; mkdir -- "$ORGANIZER_HISTORY_DIR") || return 1
+    fi
+    private_directory "$ORGANIZER_HISTORY_DIR" || return 1
+    pointer="$ORGANIZER_HISTORY_DIR/LATEST"
+    if [[ -e "$pointer" || -L "$pointer" ]]; then
+        private_regular "$pointer" || return 1
+    fi
+    ORGANIZER_HISTORY_FILE=$(mktemp -- "$ORGANIZER_HISTORY_DIR/run_XXXXXXXX.tsv") || return 1
+    pointer_tmp=$(mktemp -- "$ORGANIZER_HISTORY_DIR/.latest_XXXXXXXX") || return 1
+    if ! printf '%s\n' "$ORGANIZER_HISTORY_FILE" > "$pointer_tmp" ||
+       ! mv -fT -- "$pointer_tmp" "$pointer"; then
+        rm -f -- "$pointer_tmp"
         return 1
-    }
-
-    ORGANIZER_HISTORY_FILE="${ORGANIZER_HISTORY_DIR}/run_${ts}.tsv"
-    : >"$ORGANIZER_HISTORY_FILE" 2>/dev/null || {
-        ORGANIZER_HISTORY_FILE=""
-        return 1
-    }
-
-    printf '%s\n' "$ORGANIZER_HISTORY_FILE" >"${ORGANIZER_HISTORY_DIR}/LATEST"
+    fi
 }
 
 # record_transaction SRC DEST
@@ -67,78 +63,104 @@ record_transaction() {
     printf '%s\t%s\t%s\n' "$esrc" "$edest" "$ts" >>"$ORGANIZER_HISTORY_FILE"
 }
 
-# undo_last_run LOG_DIR
-#
-# Reads LOG_DIR/.history/LATEST, then replays that run's transactions in
-# reverse (last move undone first), moving each file from its recorded
-# destination back to its recorded source.
-#
-# Conflict handling: if the original source path is now occupied by
-# something else, that entry is reported as a CONFLICT and skipped —
-# never overwritten. Returns 0 if all entries were restored cleanly,
-# non-zero if any conflicts or errors occurred (so callers can set a
-# meaningful exit code).
+# Validate every record before moving any files. A history file is not
+# an authority to access paths outside the selected target.
+undo_path_allowed() {
+    local path=$1 root=$2 logs=$3
+    [[ "$path" == "$root/"* && "$path" != "$root/" &&
+       "$path" != "$logs" && "$path" != "$logs/"* ]] &&
+        canonical_path "$path"
+}
+
 undo_last_run() {
-    local log_dir="$1"
-    local history_dir="${log_dir}/.history"
-    local latest_pointer="${history_dir}/LATEST"
-    local run_file
+    local log_dir=$1 root=$2 history_dir latest_pointer run_file line
+    local encoded_src encoded_dest rest timestamp src dest encoded i
+    local timestamp_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$'
     local -i restored=0 conflicts=0 missing=0
+    local -a sources=() destinations=()
 
-    if [[ ! -f "$latest_pointer" ]]; then
-        echo "error: no previous run found to undo (no ${latest_pointer})" >&2
+    history_dir="$log_dir/.history"
+    latest_pointer="$history_dir/LATEST"
+    if ! private_directory "$log_dir" || ! private_directory "$history_dir" ||
+       ! private_regular "$latest_pointer"; then
+        echo "error: no safe previous run found to undo" >&2
         return 1
     fi
-
     run_file="$(<"$latest_pointer")"
-    if [[ ! -f "$run_file" ]]; then
-        echo "error: recorded run file '$run_file' no longer exists" >&2
+    if [[ "$run_file" != "$history_dir"/run_*.tsv || "${run_file%/*}" != "$history_dir" ]] ||
+       ! private_regular "$run_file"; then
+        echo "error: unsafe history pointer" >&2
         return 1
     fi
+
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" != *$'\t'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_src=${line%%$'\t'*}
+        rest=${line#*$'\t'}
+        if [[ "$rest" != *$'\t'* ]]; then
+            echo "error: malformed history record" >&2
+            return 1
+        fi
+        encoded_dest=${rest%%$'\t'*}
+        timestamp=${rest#*$'\t'}
+        if [[ -z "$encoded_src" || -z "$encoded_dest" ||
+              ! "$timestamp" =~ $timestamp_pattern ]]; then
+            echo "error: malformed history fields" >&2
+            return 1
+        fi
+        # Decode without command substitution (which strips trailing newlines).
+        printf -v src '%b' "$encoded_src"
+        printf -v dest '%b' "$encoded_dest"
+        escape_for_record_var encoded "$src"
+        if [[ "$encoded" != "$encoded_src" ]]; then
+            echo "error: invalid history path encoding" >&2
+            return 1
+        fi
+        escape_for_record_var encoded "$dest"
+        if [[ "$encoded" != "$encoded_dest" || "$src" == "$dest" ]] ||
+           ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "error: unsafe history path; refusing undo" >&2
+            return 1
+        fi
+        sources+=("$src")
+        destinations+=("$dest")
+    done < "$run_file"
 
     echo "Undoing run: $run_file"
-
-    # Read into an array first so we can iterate in reverse order
-    # (undo last-moved-file first), rather than depending on `tac`
-    # (not POSIX/portable, and not present on every minimal system).
-    local -a lines=()
-    while IFS=$'\t' read -r src dest _ts; do
-        lines+=("${src}"$'\t'"${dest}")
-    done <"$run_file"
-
-    local i
-    for ((i = ${#lines[@]} - 1; i >= 0; i--)); do
-        IFS=$'\t' read -r src dest <<<"${lines[$i]}"
-        # Reverse escape_for_record's encoding (see lib/fsops.sh and
-        # record_transaction above) to recover the real filesystem
-        # paths before using them in the -e/mv tests below.
-        src="$(unescape_from_record "$src")"
-        dest="$(unescape_from_record "$dest")"
-
-        if [[ ! -e "$dest" ]]; then
-            echo "  MISSING  : $dest (already moved or deleted, skipping)"
+    for ((i = ${#sources[@]} - 1; i >= 0; i--)); do
+        src=${sources[i]}
+        dest=${destinations[i]}
+        if ! undo_path_allowed "$src" "$root" "$log_dir" ||
+           ! undo_path_allowed "$dest" "$root" "$log_dir"; then
+            echo "  CONFLICT: path changed since validation" >&2
+            conflicts=$((conflicts + 1))
+            continue
+        fi
+        if [[ ! -f "$dest" || -L "$dest" ]]; then
+            echo "  MISSING OR UNSAFE: $dest"
             missing=$((missing + 1))
             continue
         fi
-
         if [[ -e "$src" || -L "$src" ]]; then
-            echo "  CONFLICT : $src already exists, not restoring $dest"
+            echo "  CONFLICT: $src already exists"
             conflicts=$((conflicts + 1))
             continue
         fi
-
-        mkdir -p -- "$(dirname -- "$src")" 2>/dev/null
-        if mv -nT -- "$dest" "$src" 2>/dev/null && [[ ! -e "$dest" && ! -L "$dest" ]]; then
-            echo "  RESTORED : $dest -> $src"
+        if mkdir -p -- "${src%/*}" &&
+           undo_path_allowed "$src" "$root" "$log_dir" &&
+           undo_path_allowed "$dest" "$root" "$log_dir" &&
+           mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then
+            echo "  RESTORED: $dest -> $src"
             restored=$((restored + 1))
         else
-            echo "  FAILED   : could not restore $dest -> $src"
+            echo "  FAILED: $dest -> $src"
             conflicts=$((conflicts + 1))
         fi
     done
-
-    echo
-    echo "Undo complete: ${restored} restored, ${conflicts} conflicts/failures, ${missing} missing."
-
-    ((conflicts == 0))
+    printf '\nUndo complete: %s restored, %s conflicts/failures, %s missing.\n' "$restored" "$conflicts" "$missing"
+    (( conflicts == 0 && missing == 0 ))
 }

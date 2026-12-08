@@ -21,7 +21,8 @@
 set -u
 
 OUTPUT_FILE=""      # if set, report goes here instead of the screen
-VERBOSE=false       # if true, print extra "doing this now" messages
+VERBOSE=false       # if true, print extra progress messages
+OFFLINE=false       # skip the external ICMP probe
 
 # handle Ctrl+C cleanly instead of leaving a raw "Interrupted" message
 # shellcheck disable=SC2317 # this function IS used, just indirectly via "trap" below
@@ -75,6 +76,7 @@ show_help() {
     echo "Options:"
     echo "  -o FILE   Save the report to FILE instead of printing it"
     echo "  -v        Verbose mode, prints progress messages"
+    echo "  -n        Skip the external network probe (offline mode)"
     echo "  -h        Show this help message"
 }
 
@@ -303,12 +305,14 @@ show_internet_status() {
     log_info "Checking internet connectivity"
     print_section_title "INTERNET CONNECTIVITY"
 
-    if command_exists ping; then
-        # Send a single ping to a well known DNS server, wait at most 2 seconds.
+    if [[ "$OFFLINE" == true ]]; then
+        echo "Status: External probe skipped (offline mode)"
+    elif command_exists ping; then
+        # A single ICMP probe is not proof of general internet connectivity.
         if ping -c 1 -W 2 8.8.8.8 >/dev/null 2>&1; then
-            echo "Status: Connected to the internet"
+            echo "Status: ICMP probe succeeded (8.8.8.8 reachable)"
         else
-            echo "Status: No internet connection detected"
+            echo "Status: ICMP probe failed; internet status unknown"
         fi
     else
         print_unavailable "'ping'" "connectivity check"
@@ -365,7 +369,7 @@ generate_report() {
 # The leading ":" in ":o:vh" puts getopts into "silent error" mode, so we
 # can print our own clear error messages instead of Bash's default ones.
 # --------------------------------------------------------------------------
-while getopts ":o:vh" cli_option; do
+while getopts ":o:vnh" cli_option; do
     case "$cli_option" in
         o)
             if [ -z "$OPTARG" ]; then
@@ -376,6 +380,9 @@ while getopts ":o:vh" cli_option; do
             ;;
         v)
             VERBOSE=true
+            ;;
+        n)
+            OFFLINE=true
             ;;
         h)
             show_help
@@ -414,12 +421,22 @@ if [ -n "$OUTPUT_FILE" ]; then
         exit 1
     fi
 
-    if generate_report > "$OUTPUT_FILE"; then
-        echo "Report saved to: $OUTPUT_FILE"
-    else
-        echo "Error: could not write to '$OUTPUT_FILE'. Check the file path and permissions." >&2
+    if [[ -e "$OUTPUT_FILE" || -L "$OUTPUT_FILE" ]]; then
+        echo "Error: output path already exists; choose a new filename." >&2
         exit 1
     fi
+    # Write privately, then publish with a hard link that cannot overwrite.
+    report_tmp=$(mktemp -- "$report_dir/.sysreport.XXXXXXXX") || exit 1
+    trap 'rm -f -- "$report_tmp"' EXIT
+    if ! generate_report > "$report_tmp"; then
+        echo "Error: could not generate the report." >&2
+        exit 1
+    fi
+    if ! ln -T -- "$report_tmp" "$OUTPUT_FILE"; then
+        echo "Error: could not publish the report without overwriting." >&2
+        exit 1
+    fi
+    echo "Report saved to: $OUTPUT_FILE"
 else
     generate_report
 fi

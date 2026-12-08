@@ -29,8 +29,7 @@ next to it (`Images/`, `Videos/`, `Documents/`, ...), and prints a summary.
 
 ## Dry Run
 
-Always safe to run first — simulates the entire operation without touching
-any files:
+Preview planned moves without changing files or history inside the selected target:
 
 ```bash
 organizer ~/Downloads --dry-run
@@ -39,7 +38,7 @@ organizer ~/Downloads --dry-run
 Output:
 
 ```
-DRY RUN — no files will be modified
+DRY RUN — no target files will be modified
 
 photo.jpg                      -> Images/
 movie.mp4                      -> Videos/
@@ -48,7 +47,7 @@ project.zip                    -> Archives/
 
 ========== ORGANIZATION COMPLETE ==========
 ...
-Dry run complete. No files were modified.
+Dry run complete. No target files were modified.
 ```
 
 ## Recursive Mode
@@ -127,14 +126,13 @@ point `--config` at files you trust.
 
 ## Logging
 
-Every run creates `TARGET_DIR/logs/organizer_<timestamp>.log`:
+Each real run creates a unique mode-600 `TARGET_DIR/logs/organizer_<random>.log`. Dry-run does not initialize logs or replace the latest journal:
 
 ```
 2026-09-09 14:30:12 | MOVE   | /home/user/Downloads/photo.jpg | /home/user/Downloads/Images/photo.jpg | SUCCESS
 ```
 
-No file contents or other sensitive data are ever logged — only paths,
-actions, and status.
+Only paths, actions and status are logged; paths may themselves be sensitive.
 
 ## Undo / Recovery
 
@@ -146,11 +144,14 @@ Restores files moved by the **most recent run** in that directory, using a
 machine-readable transaction record kept separately from the human log
 (`logs/.history/`). It:
 
+- Rejects combined `--undo --dry-run`, unsafe history pointers, malformed records, paths outside the selected target and symlinked components before restoring
 - Restores files in reverse order of how they were moved
 - **Never overwrites** an existing file — if the original location is now
   occupied, it reports a `CONFLICT` and leaves both files where they are
 - Only undoes one run at a time — it is **not** a general-purpose,
   multi-level undo/version-control system, and doesn't chain across runs
+
+A missing destination, conflict or unsafe journal returns a failure. Use only trusted, user-owned directories. History is not tamper-proof, and moves and journal writes are not atomic. Avoid concurrent runs and keep backups.
 
 ## Troubleshooting
 

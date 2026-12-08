@@ -152,10 +152,7 @@ die_usage() {
 # Sources the config file if it exists. Config is plain Bash (variable
 # assignments and EXT_TO_CATEGORY[...]=... overrides), consistent with
 # the "no unnecessary dependencies" rule (no YAML/JSON parser needed).
-# Config can only override *data* (paths, mappings) — it is sourced
-# after `set -Eeuo pipefail` is already active and cannot disable
-# safety flags, since it's just appending to variables/arrays already
-# defined above.
+# Config is executable Bash. Only source configuration you trust.
 #
 # SECURITY NOTE: a config file is TRUSTED, EXECUTED Bash, not inert
 # data — treat --config PATH with the same caution you would give to
@@ -256,6 +253,10 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+if [[ "$DO_UNDO" -eq 1 && "$DRY_RUN" -eq 1 ]]; then
+    die_usage "--undo and --dry-run cannot be combined"
+fi
+
 # --- Target directory validation ---------------------------------------
 # Deliberate design choice: a file-MOVING tool never silently defaults
 # to "the current directory" for the actual organize operation — that
@@ -288,8 +289,11 @@ fi
 
 # Resolve to an absolute path so log/history entries and prune paths are
 # unambiguous regardless of the caller's CWD.
-TARGET_DIR="$(cd -P -- "$TARGET_DIR" >/dev/null 2>&1 && pwd)"
-LOG_DIR="${TARGET_DIR}/${LOG_DIR_NAME}"
+if ! IFS= read -r -d '' TARGET_DIR < <(realpath -ze -- "$TARGET_DIR"); then
+    echo "error: cannot resolve target directory" >&2
+    exit 2
+fi
+[[ "$TARGET_DIR" != / ]] || die_usage "refusing to organize the filesystem root"
 
 # --- Load config (after defaults, before use) ---------------------------
 if [[ -n "$CONFIG_FILE" ]]; then
@@ -298,9 +302,23 @@ else
     load_config "${SCRIPT_DIR}/config/organizer.conf" 0
 fi
 
+# Restrict configured output directories to single, ordinary components.
+if [[ ! "$LOG_DIR_NAME" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    echo "error: invalid log directory name" >&2
+    exit 5
+fi
+for category in "${EXT_TO_CATEGORY[@]}"; do
+    if [[ ! "$category" =~ ^[a-zA-Z0-9_-]+$ || "$category" == "$LOG_DIR_NAME" ]]; then
+        echo "error: invalid or conflicting category name" >&2
+        exit 5
+    fi
+done
+[[ "$LOG_DIR_NAME" != "$CATEGORY_OTHERS" ]] || { echo "error: conflicting log directory" >&2; exit 5; }
+LOG_DIR="${TARGET_DIR}/${LOG_DIR_NAME}"
+
 # --- Undo path -----------------------------------------------------
 if [[ "$DO_UNDO" -eq 1 ]]; then
-    if undo_last_run "$LOG_DIR"; then
+    if undo_last_run "$LOG_DIR" "$TARGET_DIR"; then
         exit 0
     else
         exit 4
@@ -308,12 +326,22 @@ if [[ "$DO_UNDO" -eq 1 ]]; then
 fi
 
 # --- Main organize run --------------------------------------------------
-init_log "$LOG_DIR"
-init_history "$LOG_DIR" || true # history is best-effort; run still proceeds
+# Complete discovery before moving anything; a failed find must not look like EOF.
+scan_file=$(mktemp)
+trap 'rm -f -- "$scan_file"' EXIT
+if ! discover_files "$TARGET_DIR" "$RECURSIVE" "$INCLUDE_HIDDEN" > "$scan_file"; then
+    echo "error: file discovery failed; no files moved" >&2
+    exit 3
+fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "DRY RUN — no files will be modified"
+    echo "DRY RUN — no target files will be modified"
     echo
+else
+    if ! init_log "$LOG_DIR" || ! init_history "$LOG_DIR"; then
+        echo "error: cannot initialize safe logging/history; no files moved" >&2
+        exit 3
+    fi
 fi
 
 while IFS= read -r -d '' file; do
@@ -340,8 +368,8 @@ while IFS= read -r -d '' file; do
         if [[ "$DRY_RUN" -eq 1 ]]; then
             printf '%-30s -> %s/\n' "${file##*/}" "$category"
         else
-            log_action "MOVE" "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" "SUCCESS"
             record_transaction "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST"
+            log_action "MOVE" "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" "SUCCESS"
             [[ "$VERBOSE" -eq 1 ]] && printf '  %-30s -> %s/\n' "${file##*/}" "$category"
         fi
     else
@@ -349,14 +377,18 @@ while IFS= read -r -d '' file; do
         log_action "MOVE" "$SAFE_MOVE_SRC" "$dest_dir" "FAILURE" "$SAFE_MOVE_REASON"
         [[ "$VERBOSE" -eq 1 ]] && echo "  FAILED  : ${file##*/} -> ${SAFE_MOVE_REASON}"
     fi
-done < <(discover_files "$TARGET_DIR" "$RECURSIVE" "$INCLUDE_HIDDEN")
+done < "$scan_file"
 
 # --- Statistics summary --------------------------------------------------
 echo
 echo "========== ORGANIZATION COMPLETE =========="
 echo
 printf 'Files scanned:  %5d\n' "$STAT_SCANNED"
-printf 'Files moved:    %5d\n' "$STAT_MOVED"
+if [[ "$DRY_RUN" -eq 1 ]]; then
+    printf 'Files planned:  %5d\n' "$STAT_MOVED"
+else
+    printf 'Files moved:    %5d\n' "$STAT_MOVED"
+fi
 printf 'Files skipped:  %5d\n' "$STAT_SKIPPED"
 printf 'Errors:         %5d\n' "$STAT_ERRORS"
 echo
@@ -369,7 +401,7 @@ if [[ "${#STAT_BY_CATEGORY[@]}" -gt 0 ]]; then
 fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "Dry run complete. No files were modified."
+    echo "Dry run complete. No target files were modified."
 elif [[ "$STAT_ERRORS" -eq 0 ]]; then
     echo "Completed successfully."
 else

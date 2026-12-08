@@ -34,7 +34,7 @@ Open the README for the project you want to explore. Follow its requirements and
 - Test file-moving operations in a disposable directory with sample files first. Use the File Organizer's dry-run option and keep backups of important data.
 - The Password Generator's optional file output stores passwords in plaintext. Avoid saving real credentials through that feature or committing generated passwords.
 - Review scripts before execution; use ordinary user privileges unless a specific operation requires otherwise.
-- Regression tests are included for the File Organizer, Password Generator and User and Group Management. The dedicated Project 05 workflow also defines disposable container integration checks. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results; consult project-specific test reports for scope and limitations.
+- Regression tests are included for the File Organizer, Password Generator, System Reporter and User and Group Management. The dedicated Project 05 workflow also defines disposable container integration checks. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results; consult project-specific test reports for scope and limitations.
 - The scripts are learning projects, some developed with AI assistance. Review and independently test the code before relying on it.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting and project scope.
 
@@ -42,7 +42,7 @@ Open the README for the project you want to explore. Follow its requirements and
 
 The remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
 
-These are planned learning topics, not completed implementations. Network and security exercises are limited to systems you own or are explicitly authorized to test.
+These are planned learning topics, not completed implementations. Future AI security work will follow Python, statistics and machine learning fundamentals; research results will be published only with reproducible experiments and measured evidence. Network and security exercises are limited to systems you own or are explicitly authorized to test.
 
 ## Author and license
 
