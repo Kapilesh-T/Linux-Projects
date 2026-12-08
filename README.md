@@ -42,7 +42,7 @@ Open the README for the project you want to explore. Follow its requirements and
 
 The remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
 
-These are planned learning topics, not completed implementations. Network and security exercises are limited to systems you own or are explicitly authorized to test.
+These are planned learning topics, not completed implementations. Future AI security work will follow Python, statistics and machine learning fundamentals; research results will be published only with reproducible experiments and measured evidence. Network and security exercises are limited to systems you own or are explicitly authorized to test.
 
 ## Author and license
 

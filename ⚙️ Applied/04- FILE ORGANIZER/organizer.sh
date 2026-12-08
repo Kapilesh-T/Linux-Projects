@@ -368,8 +368,8 @@ while IFS= read -r -d '' file; do
         if [[ "$DRY_RUN" -eq 1 ]]; then
             printf '%-30s -> %s/\n' "${file##*/}" "$category"
         else
-            log_action "MOVE" "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" "SUCCESS"
             record_transaction "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST"
+            log_action "MOVE" "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" "SUCCESS"
             [[ "$VERBOSE" -eq 1 ]] && printf '  %-30s -> %s/\n' "${file##*/}" "$category"
         fi
     else
