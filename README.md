@@ -1,6 +1,6 @@
 # Linux Projects
 
-A learning portfolio of Linux, Bash and security-related utilities and reference notes. Each project has its own README with setup and usage instructions.
+A first-year engineering learning portfolio for Linux administration, Bash scripting and defensive cybersecurity. The projects below document practical skills in system inspection, file operations and safe automation. Each source project has its own setup and usage instructions.
 
 ## Project index
 
@@ -10,6 +10,8 @@ A learning portfolio of Linux, Bash and security-related utilities and reference
 | Foundational | [02 — Linux Cheatsheet](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md) | Reference notes on navigation, filesystems, permissions, processes, networking, users and groups, storage, packages, shell scripting and security. |
 | Applied | [03 — System Reporter](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md) | Reporting on OS, CPU, memory, disk, network, users, connectivity and top processes. |
 | Applied | [04 — File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | File categorization, dry-run, recursive processing, logging, undo, modular Bash code and a regression test suite. |
+
+**Project 05 — User and Group Management:** [preliminary archive](%E2%9A%99%EF%B8%8F%20Applied/05-Linux-User-Group-Management-Reviewed.zip). Final extracted source, project-specific CI and integration into this index are pending. Treat the archive as a draft, not a verified release.
 
 ## Getting started
 
@@ -33,14 +35,15 @@ Open the README for the project you want to explore. Follow its requirements and
 - Test file-moving operations in a disposable directory with sample files first. Use the File Organizer's dry-run option and keep backups of important data.
 - The Password Generator's optional file output stores passwords in plaintext. Avoid saving real credentials through that feature or committing generated passwords.
 - Review scripts before execution; use ordinary user privileges unless a specific operation requires otherwise.
-- A regression test suite is included for the File Organizer. No test-pass or compatibility claims are made here without execution evidence.
+- Regression tests are included for the File Organizer and Password Generator. Repository CI checks Bash syntax and ShellCheck and runs these suites. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results. ZIP contents are not covered by these checks.
+- The scripts are learning projects, some developed with AI assistance. Review and independently test the code before relying on it.
 - See [SECURITY.md](SECURITY.md) for vulnerability reporting and project scope.
 
 ## Planned learning projects
 
-User and group management, authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
+After integrating Project 05, the remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
 
-These are planned learning topics, not completed implementations.
+These are planned learning topics, not completed implementations. Network and security exercises are limited to systems you own or are explicitly authorized to test.
 
 ## Author and license
 
