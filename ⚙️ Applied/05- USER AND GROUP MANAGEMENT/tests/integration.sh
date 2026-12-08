@@ -25,7 +25,9 @@ absent_key() {
 }
 trap 'echo "Integration interrupted or failed; discard the disposable environment. No automatic cleanup on error." >&2' ERR
 for name in "$user" "$base" "$team"; do
-  absent_key passwd "$name" && absent_key group "$name" || fail 'Test name collision or lookup error.'
+  if ! absent_key passwd "$name" || ! absent_key group "$name"; then
+    fail 'Test name collision or lookup error.'
+  fi
 done
 pass 'unique names absent'
 cli() { bash bin/usergroup.sh "$@"; }
@@ -82,7 +84,9 @@ cli --apply delete-group "$team" >/dev/null
 cli --apply delete-group "$base" >/dev/null
 pass 'deleted groups'
 for name in "$user" "$base" "$team"; do
-  absent_key passwd "$name" && absent_key group "$name" || fail 'Identity remains.'
+  if ! absent_key passwd "$name" || ! absent_key group "$name"; then
+    fail 'Identity remains.'
+  fi
   rc=0
   grep -q "^$name:" /etc/passwd /etc/group /etc/shadow /etc/gshadow || rc=$?
   [[ "$rc" == 1 ]] || fail 'Local identity remains or file verification failed.' 

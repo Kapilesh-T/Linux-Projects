@@ -81,6 +81,8 @@ check 'internal hyphen' 0 'groupadd lab-a-b' main create-group lab-a-b
 check 'minimum length' 0 'groupadd lab-a' main create-group lab-a
 check 'maximum length' 0 'groupadd' main create-group "lab-$(printf '%027d' 0)"
 check 'too long' 1 'Invalid lab name' main create-group "lab-$(printf '%028d' 0)"
+# Deliberately pass literal shell syntax to verify that it is rejected.
+# shellcheck disable=SC2016
 check 'substitution string' 1 'Invalid lab name' main create-group 'lab-$(id)'
 check 'unexpected option' 1 'Expected 1' main create-group lab-new --apply
 check 'same-name group refusal' 1 'already exists' main create-user lab-team lab-base
