@@ -559,53 +559,7 @@ test_trailing_newline_and_dot() {
     run_test "filenames ending in a newline or dot survive moves and undo"
     local dir name
     dir="$(new_sandbox)"
-    name= --------------------------------------------------
-main() {
-    if [[ ! -x "$ORGANIZER" ]]; then
-        chmod +x "$ORGANIZER"
-    fi
-
-    test_basic_categorization
-    test_unknown_extension
-    test_duplicate_filenames
-    test_special_filenames
-    test_dry_run
-    test_invalid_directory
-    test_recursive_mode
-    test_hidden_files_skipped
-    test_permission_error_is_nonfatal
-    test_undo
-    test_undo_conflict
-    test_empty_target_dir_rejected
-    test_tab_newline_filenames_roundtrip_through_undo
-    test_missing_explicit_config_errors
-    test_symlinks_never_touched
-    test_symlink_destination_rejected
-    test_dry_run_preserves_history
-    test_unsafe_history_refused
-    test_private_logging
-    test_trailing_newline_and_dot
-    test_sigint_reported_accurately
-
-    echo
-    echo "========== TEST SUMMARY =========="
-    echo "Tests run:    $TESTS_RUN"
-    echo "Assertions passed: $TESTS_PASSED"
-    echo "Assertions failed: ${#FAILURES[@]}"
-
-    if [[ "${#FAILURES[@]}" -gt 0 ]]; then
-        echo
-        echo "Failed assertions:"
-        printf '  - %s\n' "${FAILURES[@]}"
-        exit 1
-    fi
-
-    echo
-    echo "All tests passed."
-}
-
-main "$@"
-end.txt\n'
+    name=$'end.txt\n'
     touch "$dir/$name" "$dir/trailing."
     "$ORGANIZER" "$dir" >/dev/null
     assert_exists "$dir/Others/$name" "trailing newline preserved"
@@ -638,6 +592,10 @@ main() {
     test_missing_explicit_config_errors
     test_symlinks_never_touched
     test_symlink_destination_rejected
+    test_dry_run_preserves_history
+    test_unsafe_history_refused
+    test_private_logging
+    test_trailing_newline_and_dot
     test_sigint_reported_accurately
 
     echo
