@@ -198,8 +198,12 @@ safe_move() {
 
     filename="${src##*/}"
 
-    if [[ ! -f "$src" || -L "$src" ]] || ! canonical_path "$src" ||
-       ! canonical_path "$dest_dir" ||
+    if [[ ! -f "$src" || -L "$src" ]] || ! canonical_path "$src"; then
+        SAFE_MOVE_REASON="unsafe source file $src"
+        return 1
+    fi
+
+    if ! canonical_path "$dest_dir" ||
        [[ -L "$dest_dir" || ( -e "$dest_dir" && ! -d "$dest_dir" ) ]]; then
         SAFE_MOVE_REASON="unsafe destination directory $dest_dir"
         return 1
