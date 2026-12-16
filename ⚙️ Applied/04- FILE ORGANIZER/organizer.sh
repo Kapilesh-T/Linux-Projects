@@ -229,6 +229,14 @@ while [[ $# -gt 0 ]]; do
             ;;
         --)
             shift
+            if [[ $# -gt 1 || ( $# -eq 1 && -n "$TARGET_DIR_SET" ) ]]; then
+                die_usage "unexpected arguments after --"
+            fi
+            if [[ $# -eq 1 ]]; then
+                [[ -n "$1" ]] || die_usage "TARGET_DIR must not be an empty string"
+                TARGET_DIR="$1"
+                TARGET_DIR_SET=1
+            fi
             break
             ;;
         -*)
@@ -313,7 +321,7 @@ for category in "${EXT_TO_CATEGORY[@]}"; do
         exit 5
     fi
 done
-[[ "$LOG_DIR_NAME" != "$CATEGORY_OTHERS" ]] || { echo "error: conflicting log directory" >&2; exit 5; }
+[[ "$CATEGORY_OTHERS" =~ ^[a-zA-Z0-9_-]+$ && "$LOG_DIR_NAME" != "$CATEGORY_OTHERS" ]] || { echo "error: invalid or conflicting fallback category" >&2; exit 5; }
 LOG_DIR="${TARGET_DIR}/${LOG_DIR_NAME}"
 
 # --- Undo path -----------------------------------------------------
