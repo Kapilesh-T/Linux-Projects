@@ -43,5 +43,15 @@ rc=0
 printf '16\nno\nyes\nno\n' | PATH="$tmp/stub:$PATH" timeout 15 bash "$script" >"$tmp/random.out" 2>&1 || rc=$?
 [[ "$rc" == 1 && ! -e generated_password.txt ]]
 grep -q 'random password generation failed' "$tmp/random.out"
+# Reject invalid lengths, then accept a valid length.
+printf 'abc\n3\n129\n16\nno\nno\nno\n' | timeout 15 bash "$script" >"$tmp/invalid.out"
+grep -q 'not a valid number' "$tmp/invalid.out"
+grep -q 'Minimum password length' "$tmp/invalid.out"
+grep -q 'Maximum password length' "$tmp/invalid.out"
+# EOF at each interactive prompt must terminate without saving.
+for input in '16\n' '16\nno\n' '16\nno\nno\n'; do
+    printf '%b' "$input" | timeout 15 bash "$script" >/dev/null
+    [[ ! -e generated_password.txt ]]
+done
 echo 'Password generator regression checks passed.'
 
