@@ -272,11 +272,11 @@ audit_accounts() {
   users=$(lookup passwd) || return 1
   groups=$(lookup group) || return 1
   printf 'UID 0 accounts:\n'
-  awk -F: '$3==0 {print "  " $1}' <<< "$users"
+  awk -F: '$3 ~ /^[0-9]+$/ && ($3+0)==0 {print "  " $1}' <<< "$users"
   printf 'Duplicate UIDs (review, not automatically vulnerabilities):\n'
-  awk -F: '{n[$3]++; names[$3]=names[$3] " " $1} END {for(i in n) if(n[i]>1) print "  " i ":" names[i]}' <<< "$users" | sort
+  awk -F: '$3 ~ /^[0-9]+$/ {key=sprintf("%.0f",$3+0); n[key]++; names[key]=names[key] " " $1} END {for(i in n) if(n[i]>1) print "  " i ":" names[i]}' <<< "$users" | sort
   printf 'Duplicate GIDs (review):\n'
-  awk -F: '{n[$3]++; names[$3]=names[$3] " " $1} END {for(i in n) if(n[i]>1) print "  " i ":" names[i]}' <<< "$groups" | sort
+  awk -F: '$3 ~ /^[0-9]+$/ {key=sprintf("%.0f",$3+0); n[key]++; names[key]=names[key] " " $1} END {for(i in n) if(n[i]>1) print "  " i ":" names[i]}' <<< "$groups" | sort
   printf 'Scope: NSS-visible accounts; no shadow database queried; password fields not displayed.\n'
 }
 # Refuse to delete groups used as primary groups in either visible database.
