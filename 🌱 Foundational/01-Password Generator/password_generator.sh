@@ -185,6 +185,15 @@ save_password() {
         echo -n "  Your choice (1/2/3): "
         read -r SAVE_MODE || { umask "$old_umask"; return 1; }
 
+        # Recheck after the interactive prompt; this is not an atomic
+        # guarantee against concurrent changes in an untrusted directory.
+        if [[ "$SAVE_MODE" == 1 || "$SAVE_MODE" == 2 ]]; then
+            if [[ -L "$filename" || ! -f "$filename" || "$(stat -c %h -- "$filename")" != 1 ]]; then
+                echo "Error: password output changed or is unsafe." >&2
+                umask "$old_umask"
+                return 1
+            fi
+        fi
         case "$SAVE_MODE" in
             1)
                 if ! printf '%s\n' "$entry" >> "$filename"; then umask "$old_umask"; return 1; fi
