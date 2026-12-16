@@ -15,9 +15,7 @@ Verification at the source revision:
 - [Secret scanning](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/49800948917)
 - [Release candidate integrity](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/49800949078)
 
-All four push workflows passed. The downloaded artifact was independently checked for ZIP integrity and its source archive SHA-256 matched the included manifest:
-
-`50aa9d7c794a6b8b7ca5dff78ee697e9ff0835eb200399254056599fd10911ad`
+All four listed workflows passed, including the CI-generated source archive checksum check. Independent verification of the downloaded archive remains pending.
 
 Publication remains pending. Passing automated checks does not establish absence of vulnerabilities. Independent user testing and a comprehensive security review remain outside this verification.
 
