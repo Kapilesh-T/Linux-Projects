@@ -53,5 +53,26 @@ for input in '16\n' '16\nno\n' '16\nno\nno\n'; do
     printf '%b' "$input" | timeout 15 bash "$script" >/dev/null
     [[ ! -e generated_password.txt ]]
 done
+# Simulate destination replacement while the save prompt is open.
+for mode in 1 2; do
+    printf 'original\n' > generated_password.txt
+    rc=0
+    {
+        printf '16\nno\nyes\n'
+        for ((i=0; i<100; i++)); do
+            if grep -q 'Your choice (1/2/3)' "$tmp/swap.out"; then break; fi
+            sleep 0.05
+        done
+        grep -q 'Your choice (1/2/3)' "$tmp/swap.out" || exit 2
+        rm -- generated_password.txt
+        ln -s protected.txt generated_password.txt
+        printf '%s\nno\n' "$mode"
+    } | timeout 15 bash "$script" >"$tmp/swap.out" 2>&1 || rc=$?
+    [[ "$rc" == 1 ]]
+    grep -q 'password output changed or is unsafe' "$tmp/swap.out"
+    [[ "$(cat protected.txt)" == sentinel ]]
+    [[ -L generated_password.txt ]]
+    rm -- generated_password.txt
+done
 echo 'Password generator regression checks passed.'
 
