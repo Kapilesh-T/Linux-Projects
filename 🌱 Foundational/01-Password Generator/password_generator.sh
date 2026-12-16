@@ -46,7 +46,7 @@ validate_input() {
         return 1
     fi
 
-    if echo "$input" | grep -qE '[^0-9]'; then
+    if [[ ! "$input" =~ ^[0-9]+$ ]]; then
         echo -e "${RED}  Error: '$input' is not a valid number. Please enter a positive integer.${RESET}"
         return 1
     fi
@@ -183,7 +183,7 @@ save_password() {
         echo "     [3] Cancel  — do not save"
         echo ""
         echo -n "  Your choice (1/2/3): "
-        read -r SAVE_MODE
+        read -r SAVE_MODE || { umask "$old_umask"; return 1; }
 
         case "$SAVE_MODE" in
             1)
@@ -240,13 +240,13 @@ while true; do
     fi
 
     echo -e "${BOLD}  ╔══════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}  ║${RESET}  Password : ${GREEN}${BOLD}${PASSWORD}${RESET}"
+    printf '%b%s%b\n' "${BOLD}  ║${RESET}  Password : ${GREEN}${BOLD}" "$PASSWORD" "$RESET"
     show_strength "$LENGTH"
     echo -e "${BOLD}  ╚══════════════════════════════════════════╝${RESET}"
     echo ""
 
     echo -ne "  Copy password to clipboard? ${BOLD}(yes/no)${RESET}: "
-    read -r CLIP_CHOICE
+    read -r CLIP_CHOICE || exit "$had_error"
     CLIP_CHOICE=$(echo "$CLIP_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$CLIP_CHOICE" = "yes" ] || [ "$CLIP_CHOICE" = "y" ]; then
         if ! copy_to_clipboard "$PASSWORD"; then
@@ -257,7 +257,7 @@ while true; do
     echo ""
 
     echo -ne "  Save password to 'generated_password.txt'? ${BOLD}(yes/no)${RESET}: "
-    read -r SAVE_CHOICE
+    read -r SAVE_CHOICE || exit "$had_error"
     SAVE_CHOICE=$(echo "$SAVE_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$SAVE_CHOICE" = "yes" ] || [ "$SAVE_CHOICE" = "y" ]; then
         if ! save_password "$PASSWORD"; then
@@ -270,7 +270,7 @@ while true; do
     echo ""
 
     echo -ne "  Generate another password? ${BOLD}(yes/no)${RESET}: "
-    read -r AGAIN
+    read -r AGAIN || exit "$had_error"
     AGAIN=$(echo "$AGAIN" | tr '[:upper:]' '[:lower:]')
     echo ""
 
