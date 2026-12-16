@@ -73,7 +73,7 @@ sudo fdisk /dev/sdb    # interactive edit of one disk
 Inside fdisk: `p` print table · `n` new partition · `d` delete · `w` write & exit · `q` quit without writing. Nothing is written until `w`. **One of the highest-risk commands here**: editing the wrong device and pressing `w` destroys that disk's partition table. Triple-check with `lsblk` first.
 
 ### parted
-GPT-friendly partitioning, required for disks > 2 TB and UEFI setups, and scriptable non-interactively.
+A partition editor supporting GPT and MBR, including non-interactive operation. GPT is generally preferred for large disks and UEFI installations; parted itself is not required, and modern fdisk also supports GPT.
 
 ```bash
 sudo parted /dev/sdb print
@@ -83,7 +83,7 @@ sudo parted /dev/sdb mkpart primary ext4 0% 100%
 
 Unlike `fdisk`, many `parted` commands apply **immediately** — less of a safety net, so be sure before you run them.
 ### mkfs
-Create ("make") a filesystem — this **erases everything** on the target, with no undo.
+Create ("make") a filesystem — this **destroys existing filesystem structures** and can make existing data inaccessible. Formatting is not secure erasure.
 
 ```bash
 sudo mkfs.ext4 /dev/sdb1     # standard Linux choice
@@ -98,7 +98,7 @@ Confirm the device with `lsblk`/`blkid` first — most variants have no confirma
 Check and repair filesystem corruption (after unclean shutdowns, power loss).
 
 ```bash
-sudo fsck -y /dev/sdb1    # -y: auto-yes repairs, -f: force full check
+sudo e2fsck -n /dev/sdb1  # ext2/3/4 only; read-only check on an unmounted device
 ```
 
 **Never run `fsck` on a mounted, in-use filesystem** — unmount it first, or check the root filesystem from a live/rescue environment. Auto-repair can move unrecoverable fragments into `lost+found` rather than fully restoring them, so don't run `-y` blindly on data you care about.
@@ -107,12 +107,12 @@ sudo fsck -y /dev/sdb1    # -y: auto-yes repairs, -f: force full check
 Raw block-level copy — disk imaging, cloning, writing bootable ISOs to USB. Nicknamed "disk destroyer" for a reason.
 
 ```bash
-sudo dd if=ubuntu-24.04.iso of=/dev/sdb bs=4M status=progress
+dd if=ubuntu-24.04.iso of=./scratch-image.iso bs=4M status=progress
 ```
 
 - `dd` has **no filesystem awareness and no confirmation** — the wrong `of=` overwrites that device completely.
 - **Read the command back before pressing Enter.** Swapping `if=`/`of=` copies the empty destination *over* your source data, permanently. Also mind disk (`/dev/sdb`) vs partition (`/dev/sdb1`) — bootable ISOs usually want the whole disk.
-- `status=progress` is essential; without it `dd` is silent until done. `bs=4M` makes it much faster.
+- `status=progress` displays progress on GNU dd; it is optional. Block size affects performance depending on the devices and workload. The example copies into a regular file in a scratch directory; use a new output filename to avoid overwriting an existing file.
 
 ### mkswap / swapon / swapoff
 Set up and toggle swap (disk space used as overflow when RAM is full).
@@ -166,7 +166,7 @@ The file that defines which filesystems mount at boot:
 UUID=a1b2c3d4-e5f6-...  /mnt/data  ext4  defaults  0  2
 ```
 
-Fields: device (prefer **UUID** via `blkid`), mount point, filesystem type, mount options (`defaults`, `ro`, `noexec`, `nofail`...), `dump` flag (usually 0), and `fsck` pass order (root = 1, others = 2 or 0). Test changes safely with `sudo mount -a` before rebooting — a broken fstab line can stop the system from booting.
+Fields: device (prefer **UUID** via `blkid`), mount point, filesystem type, mount options (`defaults`, `ro`, `noexec`, `nofail`...), `dump` flag (usually 0), and `fsck` pass order (root = 1, others = 2 or 0). Check syntax and usability with `findmnt --verify --verbose` first. Review entries before using `sudo mount -a`, which actually attempts mounts — a broken fstab line can stop the system from booting.
 
 ---
 
