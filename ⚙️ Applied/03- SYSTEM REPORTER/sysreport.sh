@@ -31,7 +31,8 @@ handle_interrupt() {
     echo "Interrupted by user. Exiting."
     exit 130
 }
-trap handle_interrupt INT TERM
+trap handle_interrupt INT
+trap 'exit 143' TERM
 
 # --------------------------------------------------------------------------
 # Small helper functions
@@ -178,7 +179,9 @@ show_memory_info() {
     print_section_title "MEMORY USAGE"
 
     if command_exists free; then
-        free -h
+        if ! free -h; then
+            echo "Memory information unavailable."
+        fi
     elif [ -r /proc/meminfo ]; then
         # Basic fallback when "free" is not installed: read the raw numbers
         # (in kilobytes) straight from /proc/meminfo and convert to MB.
@@ -326,10 +329,10 @@ show_top_processes() {
 
     if command_exists ps; then
         local process_list
-        process_list=$(ps -eo pid,comm,%cpu,%mem --sort=-%cpu --no-headers 2>/dev/null | head -n 5)
+        process_list=$(ps -eo pid,%cpu,%mem,comm --sort=-%cpu --no-headers 2>/dev/null | head -n 5)
         if [ -n "$process_list" ]; then
             printf "%-8s %-20s %-6s %-6s\n" "PID" "NAME" "CPU%" "MEM%"
-            echo "$process_list" | awk '{printf "%-8s %-20s %-6s %-6s\n", $1, $2, $3, $4}'
+            printf '%s\n' "$process_list" | awk '{pid=$1; cpu=$2; mem=$3; $1=$2=$3=""; sub(/^ +/, ""); printf "%-8s %-20s %-6s %-6s\n", pid, $0, cpu, mem}'
         else
             echo "Could not retrieve process information."
         fi
@@ -426,6 +429,7 @@ if [ -n "$OUTPUT_FILE" ]; then
         exit 1
     fi
     # Write privately, then publish with a hard link that cannot overwrite.
+    umask 077
     report_tmp=$(mktemp -- "$report_dir/.sysreport.XXXXXXXX") || exit 1
     trap 'rm -f -- "$report_tmp"' EXIT
     if ! generate_report > "$report_tmp"; then
