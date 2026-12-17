@@ -432,7 +432,7 @@ if [ -n "$OUTPUT_FILE" ]; then
     umask 077
     report_tmp=$(mktemp -- "$report_dir/.sysreport.XXXXXXXX") || exit 1
     trap 'rm -f -- "$report_tmp"' EXIT
-    if ! generate_report > "$report_tmp"; then
+    if ! (set -o pipefail; generate_report | cat > "$report_tmp"); then
         echo "Error: could not generate the report." >&2
         exit 1
     fi
@@ -442,7 +442,10 @@ if [ -n "$OUTPUT_FILE" ]; then
     fi
     echo "Report saved to: $OUTPUT_FILE"
 else
-    generate_report
+    if ! (set -o pipefail; generate_report | cat); then
+        echo "Error: could not write the report." >&2
+        exit 1
+    fi
 fi
 
 exit 0
