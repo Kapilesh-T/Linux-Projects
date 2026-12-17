@@ -2,7 +2,7 @@
 # uninstall.sh — remove the symlink created by install.sh.
 #
 # Only removes the exact symlink this project's installer creates, and
-# only if it still points into this project directory. It will never
+# only if it still points to this project's organizer.sh. It will never
 # delete an unrelated file that happens to share the name.
 
 set -Eeuo pipefail
@@ -15,7 +15,7 @@ readonly SCRIPT_DIR
 
 target="${INSTALL_BIN_DIR}/${INSTALL_NAME}"
 
-if [[ ! -e "$target" ]]; then
+if [[ ! -e "$target" && ! -L "$target" ]]; then
     echo "Nothing to do: ${target} does not exist."
     exit 0
 fi
@@ -26,8 +26,8 @@ if [[ ! -L "$target" ]]; then
 fi
 
 link_dest="$(readlink -- "$target")"
-if [[ "$link_dest" != "${SCRIPT_DIR}"/* ]]; then
-    echo "error: ${target} does not point into this project (${SCRIPT_DIR}) — refusing to remove." >&2
+if [[ "$link_dest" != "${SCRIPT_DIR}/organizer.sh" ]]; then
+    echo "error: ${target} does not point to ${SCRIPT_DIR}/organizer.sh — refusing to remove." >&2
     echo "It points to: ${link_dest}" >&2
     exit 1
 fi
