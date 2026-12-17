@@ -22,16 +22,21 @@ fi
 
 mkdir -p -- "$INSTALL_BIN_DIR"
 
-chmod +x -- "$SOURCE_SCRIPT"
-
 target="${INSTALL_BIN_DIR}/${INSTALL_NAME}"
-if [[ -e "$target" && ! -L "$target" ]]; then
-    echo "error: ${target} already exists and is not a symlink managed by this installer." >&2
-    echo "Remove it manually if you want to proceed." >&2
+if [[ -L "$target" ]]; then
+    if [[ "$(readlink -- "$target")" != "$SOURCE_SCRIPT" ]]; then
+        echo "error: ${target} is an unrelated symlink; refusing to replace." >&2
+        exit 1
+    fi
+elif [[ -e "$target" ]]; then
+    echo "error: ${target} already exists; refusing to replace." >&2
     exit 1
 fi
 
-ln -sf -- "$SOURCE_SCRIPT" "$target"
+chmod +x -- "$SOURCE_SCRIPT"
+if [[ ! -L "$target" ]]; then
+    ln -sT -- "$SOURCE_SCRIPT" "$target"
+fi
 echo "Installed: ${target} -> ${SOURCE_SCRIPT}"
 
 if [[ ":$PATH:" != *":${INSTALL_BIN_DIR}:"* ]]; then
