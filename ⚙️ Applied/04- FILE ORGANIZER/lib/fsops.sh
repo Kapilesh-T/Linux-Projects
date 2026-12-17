@@ -209,6 +209,12 @@ safe_move() {
         return 1
     fi
 
+    # Apply the same existing-directory safety policy in previews and real runs.
+    if [[ -e "$dest_dir" ]] && ! private_directory "$dest_dir"; then
+        SAFE_MOVE_REASON="unsafe destination directory $dest_dir"
+        return 1
+    fi
+
     if [[ ! -e "$dest_dir" ]]; then
         if [[ "$dry_run" -eq 1 ]]; then
             : # Simulate directory creation; nothing to do in dry-run.

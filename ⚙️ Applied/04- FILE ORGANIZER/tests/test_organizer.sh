@@ -570,6 +570,29 @@ test_trailing_newline_and_dot() {
     rm -rf -- "$dir"
 }
 
+test_shared_destination_refused() {
+    run_test "group/world-writable destinations refused in preview and real run"
+    local dir mode rc
+    dir="$(new_sandbox)"
+    touch "$dir/photo.jpg"
+    mkdir "$dir/Images"
+    for mode in 775 777; do
+        chmod "$mode" "$dir/Images"
+        rc=0
+        "$ORGANIZER" "$dir" --dry-run >/dev/null 2>&1 || rc=$?
+        assert_eq "$rc" "3" "unsafe mode $mode refused in preview"
+        rc=0
+        "$ORGANIZER" "$dir" >/dev/null 2>&1 || rc=$?
+        assert_eq "$rc" "3" "unsafe mode $mode refused in real run"
+        assert_exists "$dir/photo.jpg" "source remains untouched"
+        assert_not_exists "$dir/Images/photo.jpg" "no move into unsafe destination"
+    done
+    chmod 700 "$dir/Images"
+    "$ORGANIZER" "$dir" >/dev/null
+    assert_exists "$dir/Images/photo.jpg" "private destination accepted"
+    rm -rf -- "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
@@ -592,6 +615,7 @@ main() {
     test_missing_explicit_config_errors
     test_symlinks_never_touched
     test_symlink_destination_rejected
+    test_shared_destination_refused
     test_dry_run_preserves_history
     test_unsafe_history_refused
     test_private_logging
