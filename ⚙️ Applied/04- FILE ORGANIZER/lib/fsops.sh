@@ -228,6 +228,14 @@ safe_move() {
         return 0
     fi
 
+    # Recheck after directory creation and collision selection. This narrows
+    # the race window but does not make path-based operations atomic.
+    if ! private_directory "$dest_dir" || ! canonical_path "$src" ||
+       [[ ! -f "$src" || -L "$src" ]]; then
+        SAFE_MOVE_REASON="source or destination changed or is unsafe"
+        return 1
+    fi
+
     # -n (--no-clobber) is a second layer of defense against a
     # TOCTOU race between unique_destination()'s check and this mv:
     # if something else creates the destination in that tiny window,
