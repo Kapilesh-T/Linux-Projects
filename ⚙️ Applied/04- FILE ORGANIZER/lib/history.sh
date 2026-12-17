@@ -30,10 +30,15 @@ init_history() {
         private_regular "$pointer" || return 1
     fi
     ORGANIZER_HISTORY_FILE=$(mktemp -- "$ORGANIZER_HISTORY_DIR/run_XXXXXXXX.tsv") || return 1
-    pointer_tmp=$(mktemp -- "$ORGANIZER_HISTORY_DIR/.latest_XXXXXXXX") || return 1
+    if ! pointer_tmp=$(mktemp -- "$ORGANIZER_HISTORY_DIR/.latest_XXXXXXXX"); then
+        rm -f -- "$ORGANIZER_HISTORY_FILE"
+        ORGANIZER_HISTORY_FILE=""
+        return 1
+    fi
     if ! printf '%s\n' "$ORGANIZER_HISTORY_FILE" > "$pointer_tmp" ||
        ! mv -fT -- "$pointer_tmp" "$pointer"; then
-        rm -f -- "$pointer_tmp"
+        rm -f -- "$pointer_tmp" "$ORGANIZER_HISTORY_FILE"
+        ORGANIZER_HISTORY_FILE=""
         return 1
     fi
 }

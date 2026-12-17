@@ -241,6 +241,8 @@ test_undo_conflict() {
     local output rc=0
     output="$("$ORGANIZER" "$dir" --undo 2>&1)" || rc=$?
 
+    assert_eq "$rc" "4" "undo conflict exits with code 4"
+    assert_eq "$(cat "$dir/photo.jpg")" "unrelated new content" "conflicting file content preserved"
     assert_exists "$dir/Images/photo.jpg" "original organized file untouched by undo conflict"
     if [[ "$output" == *CONFLICT* ]]; then
         pass "conflict reported instead of silently overwriting"
@@ -593,6 +595,21 @@ test_shared_destination_refused() {
     rm -rf -- "$dir"
 }
 
+test_malformed_history_refused() {
+    run_test "undo rejects malformed records before moving any files"
+    local dir run_file rc=0
+    dir="$(new_sandbox)"
+    printf 'original' >"$dir/photo.jpg"
+    "$ORGANIZER" "$dir" >/dev/null
+    run_file="$(cat "$dir/logs/.history/LATEST")"
+    printf '%s\n' 'malformed transaction' >>"$run_file"
+    "$ORGANIZER" "$dir" --undo >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "4" "malformed journal refused"
+    assert_not_exists "$dir/photo.jpg" "no partial restore from malformed journal"
+    assert_eq "$(cat "$dir/Images/photo.jpg")" "original" "organized content unchanged"
+    rm -rf -- "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
@@ -618,6 +635,7 @@ main() {
     test_shared_destination_refused
     test_dry_run_preserves_history
     test_unsafe_history_refused
+    test_malformed_history_refused
     test_private_logging
     test_trailing_newline_and_dot
     test_sigint_reported_accurately
