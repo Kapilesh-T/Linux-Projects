@@ -1,0 +1,58 @@
+name: Publish validated Linux release
+on:
+  workflow_run:
+    workflows: ["Bash quality checks", "Project 05 — User and group management checks", "Secret scanning", "Release candidate integrity"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: linux-release-v1.2.0
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Require all four successful workflows for the same current commit
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          current=$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)
+          if [[ "$current" != "$RELEASE_SHA" ]]; then
+            echo 'Not the current main commit; skip.'
+            exit 0
+          fi
+          archive_run=""
+          for workflow in bash-ci.yml usergroup-ci.yml secret-scan.yml release-candidate.yml; do
+            result=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?head_sha=$RELEASE_SHA&branch=main&event=push&per_page=10")
+            if ! jq -e --arg sha "$RELEASE_SHA" '.workflow_runs[0] | .head_sha == $sha and .status == "completed" and .conclusion == "success"' <<< "$result" >/dev/null; then
+              echo "Not all release checks have succeeded: $workflow"
+              exit 0
+            fi
+            if [[ "$workflow" == release-candidate.yml ]]; then
+              archive_run=$(jq -r '.workflow_runs[0].id' <<< "$result")
+            fi
+          done
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 0
+          fi
+          mkdir dist
+          gh run download "$archive_run" --name linux-release-candidate --dir dist
+          cd dist
+          archive="linux-projects-$RELEASE_SHA.tar.gz"
+          test -f "$archive"
+          sha256sum --check SHA256SUMS
+          tar -tzf "$archive" >/dev/null
+          current=$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)
+          [[ "$current" == "$RELEASE_SHA" ]] || exit 0
+          gh release create v1.2.0 --target "$RELEASE_SHA" --title "Linux Projects v1.2.0" --notes "Validated educational Linux project collection. Bash quality, account-management integration, secret scanning and release archive integrity workflows passed for this commit. Includes source archive and SHA-256 checksum." "$archive" SHA256SUMS
