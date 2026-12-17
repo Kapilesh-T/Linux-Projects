@@ -27,7 +27,7 @@ Append your public key to a server's `~/.ssh/authorized_keys` with correct permi
 ssh-copy-id -i ~/.ssh/id_ed25519.pub kapilesh@192.168.1.50
 ```
 
-Confirm basic password SSH works first (so you can tell a network problem from a key problem). Once key login is confirmed, disable password auth server-side: `PasswordAuthentication no` in `/etc/ssh/sshd_config`.
+Confirm basic password SSH works first (so you can tell a network problem from a key problem). Before changing authentication, verify key login in a separate session, retain console access, inspect effective settings with `sshd -T`, and validate configuration with `sshd -t`. Disable password and keyboard-interactive authentication only if appropriate for your deployment; reload the service and test again before closing the original session.
 
 ### ufw
 "Uncomplicated Firewall" — the friendly Debian/Ubuntu frontend over iptables/nftables.
@@ -60,13 +60,12 @@ The traditional low-level firewall tool — direct access to the kernel's netfil
 
 ```bash
 sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT   # append a rule
-sudo iptables -P INPUT DROP                          # set default policy
 sudo iptables -L -v                                  # list rules with counters
 ```
 
 - Rules are evaluated **top to bottom, first match wins** — order matters.
 - Rules are **not persistent** across reboots unless saved (`iptables-persistent` on Debian/Ubuntu, or `iptables-save` wired into boot).
-- Setting a `DROP` default policy over SSH without an ACCEPT rule for SSH first locks you out instantly.
+- Do not change the default policy on a live remote host using this example. Test a complete ruleset in a disposable VM, including loopback, established/related traffic and management access; arrange console access and rollback before applying it.
 ### fail2ban
 Watch logs for repeated failed logins and automatically firewall-ban the offenders — the standard SSH brute-force defense.
 
@@ -113,7 +112,7 @@ sha256sum -c SHA256SUMS        # verify against a checksum file
 One changed bit produces a completely different hash, so a mismatch means corruption or tampering. Get the expected hash from the **publisher's official site** (ideally GPG-signed) — comparing against a checksum from the same untrusted mirror verifies nothing.
 
 ### auditd / ausearch
-Kernel-level auditing: tamper-resistant logs of exactly who touched what (package: `auditd`; usually not enabled by default).
+Kernel-level auditing: kernel-generated audit records (not inherently tamper-proof) (package: `auditd`; usually not enabled by default).
 
 ```bash
 sudo auditctl -w /etc/passwd -p wa -k passwd_changes   # watch rule (w=write a=attr)
@@ -147,12 +146,10 @@ Query and switch SELinux mode — the RHEL/Fedora/CentOS equivalent of AppArmor.
 
 ```bash
 getenforce                 # Enforcing | Permissive | Disabled
-sudo setenforce 0          # switch to Permissive (logging, no blocking)
-sudo setenforce 1          # back to Enforcing
 sestatus                   # full status: mode, policy, exceptions
 ```
 
-Permissive mode logs violations without enforcing — useful for diagnosing which rule is breaking an app. **Don't disable SELinux entirely** to "fix" a permission problem: diagnose it and write a proper policy exception (`audit2allow`) — disabling removes a major part of the system's security posture.
+Permissive mode logs violations without enforcing — useful for diagnosing which rule is breaking an app. **Don't disable SELinux entirely** to "fix" a permission problem: inspect denial logs and correct labels or configuration first; review any proposed policy exception for least privilege before installing it — disabling removes a major part of the system's security posture.
 
 ---
 
