@@ -34,5 +34,11 @@ ln -s "$tmp/no-target" "$tmp/broken-link"
 rc=0
 bash "$script" -n -o "$tmp/broken-link" >/dev/null 2>&1 || rc=$?
 [[ "$rc" == 1 && -L "$tmp/broken-link" && ! -e "$tmp/no-target" ]]
+# A failed output stream must not be reported as success.
+if [[ -c /dev/full ]]; then
+    rc=0
+    bash "$script" -n >/dev/full 2>/dev/null || rc=$?
+    [[ "$rc" == 1 ]]
+fi
 echo 'System Reporter regression checks passed.'
 
