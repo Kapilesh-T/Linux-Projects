@@ -22,7 +22,7 @@ set -u
 
 OUTPUT_FILE=""      # if set, report goes here instead of the screen
 VERBOSE=false       # if true, print extra progress messages
-OFFLINE=false       # skip the external ICMP probe
+OFFLINE=true        # external ICMP probe is opt-in
 
 # handle Ctrl+C cleanly instead of leaving a raw "Interrupted" message
 # shellcheck disable=SC2317 # this function IS used, just indirectly via "trap" below
@@ -77,7 +77,8 @@ show_help() {
     echo "Options:"
     echo "  -o FILE   Save the report to FILE instead of printing it"
     echo "  -v        Verbose mode, prints progress messages"
-    echo "  -n        Skip the external network probe (offline mode)"
+    echo "  -n        Skip the external network probe (default offline mode)"
+    echo "  -p        Explicitly probe 8.8.8.8 using one ICMP request"
     echo "  -h        Show this help message"
 }
 
@@ -372,7 +373,7 @@ generate_report() {
 # The leading ":" in ":o:vh" puts getopts into "silent error" mode, so we
 # can print our own clear error messages instead of Bash's default ones.
 # --------------------------------------------------------------------------
-while getopts ":o:vnh" cli_option; do
+while getopts ":o:vnph" cli_option; do
     case "$cli_option" in
         o)
             if [ -z "$OPTARG" ]; then
@@ -386,6 +387,9 @@ while getopts ":o:vnh" cli_option; do
             ;;
         n)
             OFFLINE=true
+            ;;
+        p)
+            OFFLINE=false
             ;;
         h)
             show_help

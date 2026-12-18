@@ -77,6 +77,9 @@ chmod +x sysreport.sh
 # Save the report to a file instead
 ./sysreport.sh -o report.txt
 
+# Explicitly send one ICMP connectivity probe (off by default)
+./sysreport.sh -p
+
 # Verbose mode: show progress messages while the report is generated
 ./sysreport.sh -v
 
@@ -107,7 +110,7 @@ A few small helper functions are shared across sections:
 
 ## Testing and privacy
 
-Run `bash tests/test_sysreport.sh` from this project directory. The suite uses a temporary directory, checks argument errors, private output and overwrite refusal, and runs with `-n` (no external ICMP probe). Use `./sysreport.sh -n` for offline reporting. Reports can contain hostnames, IP addresses, usernames and process information: redact before sharing.
+Run `bash tests/test_sysreport.sh` from this project directory. The suite uses a temporary directory, checks argument errors, private output and overwrite refusal, and runs with `-n` (no external ICMP probe). Offline reporting is the default; `-n` also explicitly selects it. Only `-p` enables an external ICMP probe. Reports can contain hostnames, IP addresses, usernames and process information: redact before sharing.
 
 ## Known limitations
 
