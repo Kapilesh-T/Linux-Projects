@@ -382,7 +382,15 @@ while IFS= read -r -d '' file; do
         if [[ "$DRY_RUN" -eq 1 ]]; then
             printf '%-30s -> %s/\n' "${file##*/}" "$category"
         else
-            record_transaction "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST"
+            # A successful move must not be reported as safely undoable unless
+            # its journal entry was actually persisted. Stop on failure:
+            # continuing would mix untracked moves into an apparently valid run.
+            if ! record_transaction "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST"; then
+                echo "CRITICAL: moved file has no confirmed undo record:" >&2
+                printf '  source: %s\\n  destination: %s\\n' "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" >&2
+                echo "Preserve the destination and recover manually; refusing further moves." >&2
+                exit 3
+            fi
             log_action "MOVE" "$SAFE_MOVE_SRC" "$SAFE_MOVE_DEST" "SUCCESS"
             [[ "$VERBOSE" -eq 1 ]] && printf '  %-30s -> %s/\n' "${file##*/}" "$category"
         fi
