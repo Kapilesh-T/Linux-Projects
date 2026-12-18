@@ -1,6 +1,17 @@
 # Changelog
 
-## v1.2.1 — prospective validated release
+## v1.2.2 — release candidate
+
+- Fix File Organizer category directory creation with permissive caller umask.
+- Add password alphabet assertions and avoid interpreting user-entered escape sequences.
+- Replace identifying System Reporter screenshot with a sanitized text example; historical Git objects and releases are unchanged.
+- Simplify Project 05 security design notes without removing AI-assistance disclosure.
+- Verify release bytes against the prepublication CI manifest and require source archive provenance.
+- Read the requested release tag from VERSION. Check the release page for actual publication.
+
+## v1.2.1 — published 18 December 2026
+
+Published at commit [13c64a2](https://github.com/Kapilesh-T/Linux-Projects/commit/13c64a2016e6dd3ef7e24aa95bc08c9245774dcc). [Publication workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/50234731975) verified the downloaded archive.
 
 - Added isolated, nonprivileged File Organizer installation/uninstallation regression tests for expected symlinks, unrelated files, dangling links and idempotence.
 - Added CI checks for those installer/uninstaller cases.
