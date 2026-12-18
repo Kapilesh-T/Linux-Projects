@@ -35,7 +35,15 @@ runaway self-recursion.
   special filenames, dry-run, recursion, hidden files, permission
   errors, symlink safety, config errors, SIGINT interruption, and undo
   with tab/newline filenames, run entirely inside `mktemp` sandboxes.
-  Run them with `./tests/test_organizer.sh`.
+  Run them with `./tests/test_organizer.sh
+
+Installer and uninstaller safety regression tests (run in a disposable, isolated `HOME`):
+
+```bash
+bash ./tests/test_installer.sh
+```
+
+These tests cover idempotent installation, removal of only the expected symlink, and refusal to overwrite or remove unrelated regular files, live links or dangling links.`.
 - **Static analysis** — the repository workflow runs Bash syntax checks,
   ShellCheck and the regression suite. See the [CI history](https://github.com/Kapilesh-T/Linux-Projects/actions)
   for actual results. ShellCheck is not a runtime dependency.
