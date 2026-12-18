@@ -154,6 +154,21 @@ private_directory() {
     [[ "$mode" =~ ^[0-7]{3,4}$ ]] && (( (8#$mode & 0022) == 0 ))
 }
 
+# Every existing parent from a file to the selected root must be private.
+# Missing parents are allowed for undo; they are checked again after creation.
+private_tree_parents() {
+    local path="$1" root="$2" parent
+    [[ "$path" == "$root/"* ]] || return 1
+    parent="${path%/*}"
+    while [[ "$parent" != "$root" ]]; do
+        if [[ -e "$parent" || -L "$parent" ]]; then
+            private_directory "$parent" || return 1
+        fi
+        parent="${parent%/*}"
+    done
+    private_directory "$root"
+}
+
 private_regular() {
     local mode links
     [[ -f "$1" && ! -L "$1" && -O "$1" ]] || return 1
@@ -198,7 +213,8 @@ safe_move() {
 
     filename="${src##*/}"
 
-    if [[ ! -f "$src" || -L "$src" ]] || ! canonical_path "$src"; then
+    if [[ ! -f "$src" || -L "$src" ]] || ! canonical_path "$src" ||
+       ! private_tree_parents "$src" "${dest_dir%/*}"; then
         SAFE_MOVE_REASON="unsafe source file $src"
         return 1
     fi
@@ -239,6 +255,7 @@ safe_move() {
     # Recheck after directory creation and collision selection. This narrows
     # the race window but does not make path-based operations atomic.
     if ! private_directory "$dest_dir" || ! canonical_path "$src" ||
+       ! private_tree_parents "$src" "${dest_dir%/*}" ||
        [[ ! -f "$src" || -L "$src" ]]; then
         SAFE_MOVE_REASON="source or destination changed or is unsafe"
         return 1

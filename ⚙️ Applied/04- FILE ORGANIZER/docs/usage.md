@@ -151,7 +151,7 @@ machine-readable transaction record kept separately from the human log
 - Only undoes one run at a time — it is **not** a general-purpose,
   multi-level undo/version-control system, and doesn't chain across runs
 
-A missing destination, conflict or unsafe journal returns a failure. Use only trusted, user-owned directories. History is not tamper-proof, and moves and journal writes are not atomic. Avoid concurrent runs and keep backups.
+A missing destination, conflict or unsafe journal returns a failure. Use only trusted, user-owned directories. The selected root must resolve without a symlink alias and must not be group/world-writable; the same ownership and write-permission checks apply to existing in-tree parents before moves and undo. History is not tamper-proof, and moves and journal writes are not atomic. Avoid concurrent runs and keep backups.
 
 ## Troubleshooting
 

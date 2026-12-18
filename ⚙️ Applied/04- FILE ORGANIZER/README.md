@@ -245,7 +245,7 @@ practice is treated as a first-class concern, not an afterthought:
   already moved before the interruption stay correctly moved and
   logged when the journal write succeeds. A crash or write failure between the move and journal append can leave a move unrecorded.
 
-Undo rejects `--dry-run` combinations, malformed journals, paths outside the selected target and symlinked path components. It does not authenticate a journal against deliberate same-user tampering. Only operate in trusted, user-owned directories; do not use concurrently or with elevated privileges. Filesystem races remain possible between checks and moves. A preview does not reserve destinations and cannot guarantee the exact outcome of a later run.
+Undo rejects `--dry-run` combinations, malformed journals, paths outside the selected target and symlinked path components. It does not authenticate a journal against deliberate same-user tampering. The selected root and existing in-tree parent directories must be user-owned and not group/world-writable; linked target aliases are refused. Only operate in trusted, user-owned directories; do not use concurrently or with elevated privileges. Filesystem races remain possible between checks and moves. A preview does not reserve destinations and cannot guarantee the exact outcome of a later run.
 
 This is a student portfolio project, not production software — see
 [Future Improvements](#future-improvements) for known limitations. Run

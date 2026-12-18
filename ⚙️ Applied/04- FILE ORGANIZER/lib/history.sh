@@ -74,7 +74,7 @@ undo_path_allowed() {
     local path=$1 root=$2 logs=$3
     [[ "$path" == "$root/"* && "$path" != "$root/" &&
        "$path" != "$logs" && "$path" != "$logs/"* ]] &&
-        canonical_path "$path"
+        canonical_path "$path" && private_tree_parents "$path" "$root"
 }
 
 undo_last_run() {
@@ -155,7 +155,7 @@ undo_last_run() {
             conflicts=$((conflicts + 1))
             continue
         fi
-        if mkdir -p -- "${src%/*}" &&
+        if (umask 077; mkdir -p -- "${src%/*}") &&
            undo_path_allowed "$src" "$root" "$log_dir" &&
            undo_path_allowed "$dest" "$root" "$log_dir" &&
            mv -nT -- "$dest" "$src" && [[ ! -e "$dest" && ! -L "$dest" ]]; then

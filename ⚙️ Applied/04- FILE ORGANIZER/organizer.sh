@@ -297,10 +297,16 @@ fi
 
 # Resolve to an absolute path so log/history entries and prune paths are
 # unambiguous regardless of the caller's CWD.
-if ! IFS= read -r -d '' TARGET_DIR < <(realpath -ze -- "$TARGET_DIR"); then
+if ! IFS= read -r -d '' lexical_target < <(realpath -zms -- "$TARGET_DIR") ||
+   ! IFS= read -r -d '' resolved_target < <(realpath -ze -- "$TARGET_DIR"); then
     echo "error: cannot resolve target directory" >&2
     exit 2
 fi
+if [[ "$lexical_target" != "$resolved_target" ]] || ! private_directory "$resolved_target"; then
+    echo "error: target must be a canonical user-owned, non-group/world-writable directory" >&2
+    exit 2
+fi
+TARGET_DIR="$resolved_target"
 [[ "$TARGET_DIR" != / ]] || die_usage "refusing to organize the filesystem root"
 
 # --- Load config (after defaults, before use) ---------------------------

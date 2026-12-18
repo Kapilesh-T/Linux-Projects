@@ -632,6 +632,39 @@ test_permissive_umask() {
     rm -rf -- "$dir"
 }
 
+test_unsafe_root_and_source_parents() {
+    run_test "linked root and shared source parents are refused"
+    local dir rc=0
+    dir="$(new_sandbox)"
+    mkdir -p "$dir/target/nested"
+    printf 'keep' >"$dir/target/nested/photo.jpg"
+    ln -s "$dir/target" "$dir/alias"
+    "$ORGANIZER" "$dir/alias" --dry-run >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "2" "linked target refused"
+    chmod 0775 "$dir/target"
+    rc=0
+    "$ORGANIZER" "$dir/target" --dry-run >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "2" "shared target refused"
+    chmod 0700 "$dir/target"
+    chmod 0775 "$dir/target/nested"
+    rc=0
+    "$ORGANIZER" "$dir/target" --recursive >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "3" "shared nested source parent refused"
+    assert_eq "$(cat "$dir/target/nested/photo.jpg")" "keep" "original retained"
+    chmod 0700 "$dir/target/nested"
+    "$ORGANIZER" "$dir/target" --recursive >/dev/null
+    assert_eq "$(cat "$dir/target/Images/photo.jpg")" "keep" "private nested source accepted"
+    chmod 0775 "$dir/target/nested"
+    rc=0
+    "$ORGANIZER" "$dir/target" --undo >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "4" "undo refuses newly shared source parent"
+    assert_eq "$(cat "$dir/target/Images/photo.jpg")" "keep" "organized content retained"
+    chmod 0700 "$dir/target/nested"
+    "$ORGANIZER" "$dir/target" --undo >/dev/null
+    assert_eq "$(cat "$dir/target/nested/photo.jpg")" "keep" "undo succeeds in private tree"
+    rm -rf -- "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
@@ -656,6 +689,7 @@ main() {
     test_symlink_destination_rejected
     test_shared_destination_refused
     test_permissive_umask
+    test_unsafe_root_and_source_parents
     test_dry_run_preserves_history
     test_unsafe_history_refused
     test_malformed_history_refused
