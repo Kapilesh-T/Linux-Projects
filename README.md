@@ -46,7 +46,7 @@ These are planned learning topics, not completed implementations. Future AI secu
 
 ## Release provenance
 
-The historical [v1.2.1 release](https://github.com/Kapilesh-T/Linux-Projects/releases/tag/v1.2.1) was published before the permissive-umask fix. The [release workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/publish-release.yml) reads VERSION, requires four same-commit checks and a build provenance attestation, then compares downloaded bytes with the original CI checksums. It records why publication is skipped and never replaces existing releases. Check [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) and workflow logs for actual publication and attestation status.
+[v1.2.2](https://github.com/Kapilesh-T/Linux-Projects/releases/tag/v1.2.2) was published with verified build provenance and the permissive-umask fix. The subsequent v1.2.3 release candidate includes opt-in network probing and stricter file organizer directory checks. The [release workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/publish-release.yml) reads VERSION, requires four same-commit checks and a build provenance attestation, then compares downloaded bytes with the original CI checksums. It records why publication is skipped and never replaces existing releases. Check [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) and workflow logs for actual publication and attestation status.
 
 ## Author and license
 

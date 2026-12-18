@@ -1,6 +1,16 @@
 # Changelog
 
-## v1.2.2 — release candidate
+## v1.2.3 — release candidate
+
+- Require explicit opt-in for external connectivity probes; offline reporting remains the default.
+- Reject symlinked target aliases and unsafe user-owned directory trees before moves or undo.
+- Add regression checks for these cases; pin Gitleaks to its upstream SHA-256 and refresh Action pins.
+- The [source checks](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/50240325274) passed 25 organizer tests with 99 assertions plus installer, password and reporter tests at commit ba2f051.
+- Publication requires the same-commit gates; see the release page.
+
+## v1.2.2 — published 18 December 2026
+
+Published at [abc808f](https://github.com/Kapilesh-T/Linux-Projects/commit/abc808fc24cb24a7dc95025ab39bc4923c8007be). [Publication](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/50239757551) verified provenance and downloaded archive checksums.
 
 - Fix File Organizer category directory creation with permissive caller umask.
 - Add password alphabet assertions and avoid interpreting user-entered escape sequences.
