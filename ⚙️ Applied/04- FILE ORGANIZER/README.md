@@ -243,7 +243,7 @@ practice is treated as a first-class concern, not an afterthought:
   explicitly: an interrupted run is reported as interrupted (exit `130`
   or `143`), never silently reported as a successful completion. Files
   already moved before the interruption stay correctly moved and
-  logged when the journal write succeeds. A crash or write failure between the move and journal append can leave a move unrecorded.
+  logged when the journal write succeeds. A crash or write failure between the move and journal append can leave a move unrecorded. A detected failed append now stops the run with exit code 3, reports the source/destination for manual recovery, and does not move subsequent files; an abrupt process or host crash cannot be made transactional by this Bash tool.
 
 Undo rejects `--dry-run` combinations, malformed journals, paths outside the selected target and symlinked path components. It does not authenticate a journal against deliberate same-user tampering. The selected root and existing in-tree parent directories must be user-owned and not group/world-writable; linked target aliases are refused. Only operate in trusted, user-owned directories; do not use concurrently or with elevated privileges. Filesystem races remain possible between checks and moves. A preview does not reserve destinations and cannot guarantee the exact outcome of a later run.
 
