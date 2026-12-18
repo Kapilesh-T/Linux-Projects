@@ -15,7 +15,7 @@ jobs:
       actions: read
       contents: write
     concurrency:
-      group: linux-release-v1.2.0
+      group: linux-release-v1.2.1
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -42,7 +42,7 @@ jobs:
               archive_run=$(jq -r '.workflow_runs[0].id' <<< "$result")
             fi
           done
-          if gh release view v1.2.0 >/dev/null 2>&1; then
+          if gh release view v1.2.1 >/dev/null 2>&1; then
             echo 'Release already exists; refusing to overwrite.'
             exit 0
           fi
@@ -55,4 +55,8 @@ jobs:
           tar -tzf "$archive" >/dev/null
           current=$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)
           [[ "$current" == "$RELEASE_SHA" ]] || exit 0
-          gh release create v1.2.0 --target "$RELEASE_SHA" --title "Linux Projects v1.2.0" --notes "Validated educational Linux project collection. Bash quality, account-management integration, secret scanning and release archive integrity workflows passed for this commit. Includes source archive and SHA-256 checksum." "$archive" SHA256SUMS
+          gh release create v1.2.1 --target "$RELEASE_SHA" --title "Linux Projects v1.2.1" --notes "Validated educational Linux project collection. Bash quality, account-management integration, secret scanning and release archive integrity workflows passed for this commit. Includes source archive and SHA-256 checksum." "$archive" SHA256SUMS
+          mkdir -p "$RUNNER_TEMP/downloaded-release"
+          gh release download v1.2.1 --dir "$RUNNER_TEMP/downloaded-release" --pattern '*.tar.gz' --pattern 'SHA256SUMS'
+          (cd "$RUNNER_TEMP/downloaded-release" && sha256sum --check SHA256SUMS)
+          printf 'Verified downloaded v1.2.1 source archive for commit `%s`\n' "$RELEASE_SHA" >> "$GITHUB_STEP_SUMMARY"
