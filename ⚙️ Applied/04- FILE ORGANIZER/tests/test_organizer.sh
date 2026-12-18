@@ -610,6 +610,28 @@ test_malformed_history_refused() {
     rm -rf -- "$dir"
 }
 
+test_permissive_umask() {
+    run_test "new category directories remain private under umask 0002"
+    local dir rc=0
+    dir="$(new_sandbox)"
+    printf 'photo-data' >"$dir/photo.jpg"
+    printf 'document-data' >"$dir/report.pdf"
+    (umask 0002; "$ORGANIZER" "$dir" --dry-run) >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "0" "preview succeeds with permissive umask"
+    assert_not_exists "$dir/Images" "preview creates no category directory"
+    rc=0
+    (umask 0002; "$ORGANIZER" "$dir") >/dev/null 2>&1 || rc=$?
+    assert_eq "$rc" "0" "real run succeeds with permissive umask"
+    assert_eq "$(stat -c %a "$dir/Images")" "700" "new image directory is private"
+    assert_eq "$(stat -c %a "$dir/Documents")" "700" "new document directory is private"
+    assert_eq "$(cat "$dir/Images/photo.jpg")" "photo-data" "image content preserved"
+    assert_eq "$(cat "$dir/Documents/report.pdf")" "document-data" "document content preserved"
+    "$ORGANIZER" "$dir" --undo >/dev/null
+    assert_eq "$(cat "$dir/photo.jpg")" "photo-data" "undo restores image content"
+    assert_eq "$(cat "$dir/report.pdf")" "document-data" "undo restores document content"
+    rm -rf -- "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
@@ -633,6 +655,7 @@ main() {
     test_symlinks_never_touched
     test_symlink_destination_rejected
     test_shared_destination_refused
+    test_permissive_umask
     test_dry_run_preserves_history
     test_unsafe_history_refused
     test_malformed_history_refused

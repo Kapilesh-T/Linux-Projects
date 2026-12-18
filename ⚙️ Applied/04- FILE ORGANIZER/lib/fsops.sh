@@ -218,7 +218,9 @@ safe_move() {
     if [[ ! -e "$dest_dir" ]]; then
         if [[ "$dry_run" -eq 1 ]]; then
             : # Simulate directory creation; nothing to do in dry-run.
-        elif ! mkdir -p -- "$dest_dir" 2>/dev/null; then
+        # Explicit private permissions prevent a permissive caller umask
+        # from creating a directory that our own safety check rejects.
+        elif ! (umask 077; mkdir -p -- "$dest_dir") 2>/dev/null; then
             SAFE_MOVE_REASON="could not create destination dir $dest_dir"
             return 1
         fi
