@@ -665,6 +665,38 @@ test_unsafe_root_and_source_parents() {
     rm -rf -- "$dir"
 }
 
+# A failed history append must stop the run instead of recording a false
+# success or moving more files without undo metadata. Inject failure in a
+# disposable copy; never change journal permissions in a user's directory.
+test_failed_journal_append_stops() {
+    run_test "history append failure halts further moves"
+    local dir copy rc=0 output
+    dir="$(new_sandbox)"
+    copy="$(mktemp -d)"
+    mkdir -p -- "$copy/lib" "$copy/config"
+    cp -- "$SCRIPT_DIR/organizer.sh" "$copy/organizer.sh"
+    cp -- "$SCRIPT_DIR"/lib/*.sh "$copy/lib/"
+    cp -- "$SCRIPT_DIR/config/organizer.conf" "$copy/config/organizer.conf"
+    # Override the sourced helper in the disposable copy. The first file
+    # is moved, but its journal append returns failure.
+    cat >>"$copy/lib/history.sh" <<'EOF'
+record_transaction() { return 1; }
+EOF
+    printf 'first' >"$dir/photo.jpg"
+    printf 'second' >"$dir/report.pdf"
+    output="$(bash "$copy/organizer.sh" "$dir" 2>&1)" || rc=$?
+    assert_eq "$rc" "3" "journal failure exits nonzero"
+    if [[ "$output" == *"no confirmed undo record"* ]]; then
+        pass "manual recovery warning emitted"
+    else
+        fail "missing manual recovery warning"
+    fi
+    assert_exists "$dir/Images/photo.jpg" "unrecorded first move is preserved"
+    assert_exists "$dir/report.pdf" "subsequent file was not moved"
+    assert_not_exists "$dir/Documents/report.pdf" "no additional untracked move"
+    rm -rf -- "$copy" "$dir"
+}
+
 # --- Run all tests --------------------------------------------------
 main() {
     if [[ ! -x "$ORGANIZER" ]]; then
@@ -693,6 +725,7 @@ main() {
     test_dry_run_preserves_history
     test_unsafe_history_refused
     test_malformed_history_refused
+    test_failed_journal_append_stops
     test_private_logging
     test_trailing_newline_and_dot
     test_sigint_reported_accurately
