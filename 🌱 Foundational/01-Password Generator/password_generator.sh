@@ -47,7 +47,7 @@ validate_input() {
     fi
 
     if [[ ! "$input" =~ ^[0-9]+$ ]]; then
-        echo -e "${RED}  Error: '$input' is not a valid number. Please enter a positive integer.${RESET}"
+        printf '%b  Error: not a valid number. Please enter a positive integer.%b\n' "$RED" "$RESET"
         return 1
     fi
 
@@ -149,6 +149,7 @@ copy_to_clipboard() {
         return 1
     fi
     printf 'Password copied to clipboard (%s).\n' "$backend"
+    printf 'Warning: clipboard managers may retain this value; clear it when finished.\n' >&2
 }
 
 # saves to generated_password.txt, asking to append/overwrite if it
@@ -256,7 +257,7 @@ while true; do
 
     echo -ne "  Copy password to clipboard? ${BOLD}(yes/no)${RESET}: "
     read -r CLIP_CHOICE || exit "$had_error"
-    CLIP_CHOICE=$(echo "$CLIP_CHOICE" | tr '[:upper:]' '[:lower:]')
+    CLIP_CHOICE=$(printf '%s' "$CLIP_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$CLIP_CHOICE" = "yes" ] || [ "$CLIP_CHOICE" = "y" ]; then
         if ! copy_to_clipboard "$PASSWORD"; then
             had_error=1
@@ -267,7 +268,7 @@ while true; do
 
     echo -ne "  Save password to 'generated_password.txt'? ${BOLD}(yes/no)${RESET}: "
     read -r SAVE_CHOICE || exit "$had_error"
-    SAVE_CHOICE=$(echo "$SAVE_CHOICE" | tr '[:upper:]' '[:lower:]')
+    SAVE_CHOICE=$(printf '%s' "$SAVE_CHOICE" | tr '[:upper:]' '[:lower:]')
     if [ "$SAVE_CHOICE" = "yes" ] || [ "$SAVE_CHOICE" = "y" ]; then
         if ! save_password "$PASSWORD"; then
             had_error=1
@@ -280,7 +281,7 @@ while true; do
 
     echo -ne "  Generate another password? ${BOLD}(yes/no)${RESET}: "
     read -r AGAIN || exit "$had_error"
-    AGAIN=$(echo "$AGAIN" | tr '[:upper:]' '[:lower:]')
+    AGAIN=$(printf '%s' "$AGAIN" | tr '[:upper:]' '[:lower:]')
     echo ""
 
     if [ "$AGAIN" != "yes" ] && [ "$AGAIN" != "y" ]; then

@@ -74,5 +74,17 @@ for mode in 1 2; do
     [[ -L generated_password.txt ]]
     rm -- generated_password.txt
 done
+# Validate each emitted character against the documented alphabet.
+# Do not use statistical pass/fail thresholds for cryptographic randomness.
+alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_=+[]{}|;:,.<>?-'
+for ((sample=0; sample<12; sample++)); do
+    printf '128\nno\nyes\nno\n' | timeout 15 bash "$script" >/dev/null 2>&1
+    password="$(awk '{print $NF}' generated_password.txt)"
+    [[ "${#password}" == 128 ]]
+    for ((index=0; index<${#password}; index++)); do
+        [[ "$alphabet" == *"${password:index:1}"* ]]
+    done
+    rm -- generated_password.txt
+done
 echo 'Password generator regression checks passed.'
 

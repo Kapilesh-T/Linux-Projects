@@ -50,7 +50,7 @@ Example session (trimmed):
 
 ## Testing and limitations
 
-Run `bash tests/test_password_generator.sh` from this directory. The regression suite uses synthetic passwords and a stub clipboard backend; a failed clipboard copy or file save is reported and produces a nonzero session exit status. The plaintext save feature is for trusted private directories only. Clipboard contents may be retained by other applications; use a password manager for real credentials.
+Run `bash tests/test_password_generator.sh` from this directory. The regression suite uses synthetic passwords and a stub clipboard backend; a failed clipboard copy or file save is reported and produces a nonzero session exit status. The plaintext save feature is for trusted private directories only. Clipboard contents may be retained by other applications; clear them after use. The script cannot guarantee erasure from clipboard managers, terminal history or memory. The length indicator is educational, not a strength guarantee. Use a password manager for real credentials.
 
 ## Notes
 

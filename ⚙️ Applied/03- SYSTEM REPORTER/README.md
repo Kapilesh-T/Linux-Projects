@@ -1,4 +1,3 @@
-<img width="1917" height="1020" alt="Screenshot" src="Screenshot.png" />
 # Linux System Information Reporter
 
 A simple Bash script that collects and displays useful information about a
@@ -12,6 +11,7 @@ consistent error messages.
 
 ## Example output
 
+Illustrative, sanitized output (not a captured system report).
 
 ```
 ==========================================
