@@ -9,6 +9,15 @@ This project was built as a Linux/Bash practice project. It validates its
 command-line options, handles missing commands gracefully, and prints
 consistent error messages.
 
+[Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/03-System-Reporter) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
+
+## Visual overview
+
+![System reporter collects Linux information, formats sections and produces a report](../../assets/visuals/system-reporter.png)
+
+*Workflow diagram; not a captured execution screenshot.*
+
+
 ## Example output
 
 Illustrative, sanitized output (not a captured system report).

@@ -5,6 +5,9 @@ A Bash password generator that creates random passwords of a chosen
 length (4–128), shows a strength indicator, and can copy the password to
 the clipboard or save it to a file.
 
+[Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/01-Password-Generator) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
+
+
 ## Features
 
 * Random characters from `/dev/urandom`

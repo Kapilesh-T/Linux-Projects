@@ -5,6 +5,15 @@ administration, shell scripting, and security. Each page covers one
 topic: what the command does, the options I actually use, a short
 example, and notes on the parts that tend to trip people up.
 
+[Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/02-Linux-Cheatsheet) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
+
+## Visual overview
+
+![Linux commands learning path from navigation and files to permissions and further topics](../../assets/visuals/cheatsheet.png)
+
+*Learning workflow diagram; not a captured execution screenshot.*
+
+
 ## Pages
 
 | Page | Covers |

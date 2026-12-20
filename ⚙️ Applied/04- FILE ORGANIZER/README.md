@@ -9,6 +9,15 @@ things that actually break naive file-organizing scripts: filenames with
 spaces and unicode, accidental overwrites, symlink traversal, and
 runaway self-recursion.
 
+[Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/04-File-Organizer) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
+
+## Visual overview
+
+![File organization flow from a scratch directory through preview, apply and undo](../../assets/visuals/file-organizer.png)
+
+*Safe workflow diagram; not a captured execution screenshot.*
+
+
 ## Features
 
 - **Type-based categorization** — Images, Videos, Audio, Documents,

@@ -2,6 +2,15 @@
 
 A small Bash utility for inspecting Linux identities and practicing defensive local account administration. Manual account-management commands can be easy to misuse; this project adds explicit validation, predictable previews and repeatable tests around them. It is a learning tool, not a replacement for enterprise identity management.
 
+[Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/05-User-and-Group-Management) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
+
+## Visual overview
+
+![Local account management flow from identity checks and validation to dry run and explicit apply](../../assets/visuals/usergroup.png)
+
+*Lab workflow diagram; not a captured execution screenshot.*
+
+
 ## Requirements and installation
 
 Use a disposable Debian-family Linux VM for administrative changes. Bash 4+ is the intended minimum (only 5.2.37 has been tested). The system needs `getent`, `awk`, `id`, `sort`, `cat`, `useradd`, `userdel`, `groupadd`, `groupdel`, `gpasswd` and an executable `/usr/sbin/nologin` or `/sbin/nologin`. The tests also use GNU coreutils and `grep`.
