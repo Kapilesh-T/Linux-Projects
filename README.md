@@ -1,6 +1,10 @@
 # Linux Projects
 
-A first-year engineering learning portfolio for Linux administration, Bash scripting and defensive cybersecurity. The projects below document practical skills in system inspection, file operations and safe automation. Each source project has its own setup and usage instructions.
+Five educational Linux projects covering Bash scripting, file organization, password generation, system reporting and account management.
+
+**What this demonstrates:** safe automation patterns, explicit dry-run controls, and regression-tested behavior.
+
+**What this does not demonstrate:** production hardening, a security audit of a real system, or independent authorship. Test on disposable files and authorized lab systems.
 
 ## Project index
 
