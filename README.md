@@ -6,6 +6,20 @@ Five educational Linux projects covering Bash scripting, file organization, pass
 
 **What this does not demonstrate:** production hardening, a security audit of a real system, or independent authorship. Test on disposable files and authorized lab systems.
 
+[Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
+
+## Visual overview
+
+| Project | Preview |
+| --- | --- |
+| [Password Generator](%F0%9F%8C%B1%20Foundational/01-Password%20Generator/README.md) | <img src="%F0%9F%8C%B1%20Foundational/01-Password%20Generator/Screenshot.png" width="240" alt="Terminal screenshot of the password generator"> |
+| [Linux Cheatsheet](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md) | <img src="assets/visuals/cheatsheet.png" width="240" alt="Linux commands learning path from navigation and files to permissions and further topics"> |
+| [System Reporter](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md) | <img src="assets/visuals/system-reporter.png" width="240" alt="System reporter collects Linux information, formats sections and produces a report"> |
+| [File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | <img src="assets/visuals/file-organizer.png" width="240" alt="File organization flow from a scratch directory through preview, apply and undo"> |
+| [User and Group Management](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md) | <img src="assets/visuals/usergroup.png" width="240" alt="Local account management flow from identity checks and validation to dry run and explicit apply"> |
+
+The password generator uses the existing screenshot; the other visuals are explanatory diagrams, not test screenshots.
+
 ## Project index
 
 | Level | Project | What it demonstrates |
