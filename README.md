@@ -44,9 +44,14 @@ The remaining planned topics are authorized network scanning, log analysis, SSH 
 
 These are planned learning topics, not completed implementations. Future AI security work will follow Python, statistics and machine learning fundamentals; research results will be published only with reproducible experiments and measured evidence. Network and security exercises are limited to systems you own or are explicitly authorized to test.
 
-## Release provenance
+## Source and releases
 
-[v1.2.2](https://github.com/Kapilesh-T/Linux-Projects/releases/tag/v1.2.2) was published with verified build provenance and the permissive-umask fix. The subsequent [v1.2.3 release](https://github.com/Kapilesh-T/Linux-Projects/releases/tag/v1.2.3) was published on December 18, 2026, and includes opt-in network probing and stricter file organizer directory checks. Later main-branch changes, including journal-failure handling, its [order-independent regression fix](https://github.com/Kapilesh-T/Linux-Projects/pull/5) and deterministic NUL-delimited discovery, are not part of that historical release. The [release workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/publish-release.yml) reads VERSION, requires four same-commit checks and a build provenance attestation, then compares downloaded bytes with the original CI checksums. It records why publication is skipped and never replaces existing releases. Check [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) and workflow logs for actual publication and attestation status.
+- [Latest main source ZIP](https://github.com/Kapilesh-T/Linux-Projects/archive/refs/heads/main.zip): use for reviewing current code and documentation.
+- [Latest validated release](https://github.com/Kapilesh-T/Linux-Projects/releases/latest): use for the versioned, checksummed source archive.
+
+The v1.2.4 version includes journal-failure handling, its regression fix, deterministic NUL-delimited file discovery, and updated documentation. Earlier v1.2.3 (18 December 2026) does not include these later changes. Historical tags and assets are preserved.
+
+The [release workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/publish-release.yml) reads VERSION, requires four successful same-commit checks and build provenance, and compares downloaded release bytes with the original CI checksums. See the [release page](https://github.com/Kapilesh-T/Linux-Projects/releases) and workflow logs for confirmed publication status.
 
 ## Author and license
 

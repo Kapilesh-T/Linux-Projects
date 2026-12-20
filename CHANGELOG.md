@@ -1,12 +1,21 @@
 # Changelog
 
-## v1.2.3 — release candidate
+## v1.2.4 — journal safety and deterministic discovery
+
+- Stop processing when an undo-journal append fails and retain completed/unprocessed files for recovery.
+- Make the failure regression independent of filesystem traversal order.
+- Sort file discovery bytewise with NUL delimiters; verify deterministic duplicate suffix assignment without breaking arbitrary filenames.
+- Clarify source ZIP versus versioned release assets. Check the release and same-commit CI for publication evidence.
+
+## v1.2.3 — published 18 December 2026
+
+Published from commit `c3a8c2421afa2ebe9c343195020647da6c0022fe`; see the [release assets](https://github.com/Kapilesh-T/Linux-Projects/releases/tag/v1.2.3).
 
 - Require explicit opt-in for external connectivity probes; offline reporting remains the default.
 - Reject symlinked target aliases and unsafe user-owned directory trees before moves or undo.
 - Add regression checks for these cases; pin Gitleaks to its upstream SHA-256 and refresh Action pins.
 - The [source checks](https://github.com/Kapilesh-T/Linux-Projects/actions/runs/50240325274) passed 25 organizer tests with 99 assertions plus installer, password and reporter tests at commit ba2f051.
-- Publication requires the same-commit gates; see the release page.
+- Publication required the same-commit gates; the release archive and checksum are available on the release page.
 
 ## v1.2.2 — published 18 December 2026
 
