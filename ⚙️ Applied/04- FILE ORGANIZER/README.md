@@ -76,7 +76,7 @@ Dry run complete. No target files were modified.
 
 ## Installation
 
-**Requirements:** Bash 4.3+ (for associative arrays and namerefs — the
+**Requirements:** GNU/Linux (GNU findutils and coreutils, including `sort -z`); Bash 4.3+ (for associative arrays and namerefs — the
 script checks this itself at startup and fails with a clear message on
 anything older). No other dependencies; `shellcheck`/`shfmt` are only
 needed for development, not for running the tool.
@@ -206,10 +206,11 @@ practice is treated as a first-class concern, not an afterthought:
   is double-quoted; no bare `$var` is used where a filename could
   contain spaces, globs, or other shell metacharacters.
 - **Safe iteration** — files are discovered and iterated using
-  NUL-delimited `find ... -print0` / `read -r -d ''`, the only fully
-  safe way to handle arbitrary filenames in Bash (handles spaces,
+  NUL-delimited `find ... -print0`, `LC_ALL=C sort -z` and `read -r -d ''`.
+  Sorting discovery bytewise makes processing and duplicate suffix assignment
+  deterministic for a fixed directory snapshot. NUL-delimiting handles spaces,
   newlines, unicode — everything except NUL, which can't appear in a
-  Unix filename).
+  Unix filename.
 - **Quoted file operations** — filenames are never passed through
   `eval`, and are never interpolated into a command string; they're
   always passed as discrete, quoted arguments.

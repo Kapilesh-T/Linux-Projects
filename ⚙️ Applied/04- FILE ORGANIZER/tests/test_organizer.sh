@@ -110,6 +110,20 @@ test_duplicate_filenames() {
     rm -rf -- "$dir"
 }
 
+# A fixed snapshot must produce the same duplicate suffix assignment.
+test_sorted_recursive_discovery() {
+    run_test "recursive duplicates are processed in bytewise path order"
+    local dir
+    dir="$(new_sandbox)"
+    mkdir -p "$dir/z-last" "$dir/a-first"
+    printf 'last' > "$dir/z-last/photo.jpg"
+    printf 'first' > "$dir/a-first/photo.jpg"
+    "$ORGANIZER" "$dir" --recursive >/dev/null
+    assert_eq "$(cat -- "$dir/Images/photo.jpg")" "first" "first path gets base name"
+    assert_eq "$(cat -- "$dir/Images/photo_1.jpg")" "last" "last path gets suffix"
+    rm -rf -- "$dir"
+}
+
 # --- Test 4: Spaces and special characters in filenames ------------------
 test_special_filenames() {
     run_test "filenames with spaces and special characters"
@@ -717,6 +731,7 @@ main() {
     test_basic_categorization
     test_unknown_extension
     test_duplicate_filenames
+    test_sorted_recursive_discovery
     test_special_filenames
     test_dry_run
     test_invalid_directory

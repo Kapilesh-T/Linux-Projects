@@ -27,6 +27,9 @@ _ORGANIZER_FSOPS_LOADED=1
 # file-listing bug (`for f in $(find ...)`) and is not used anywhere in
 # this project.
 #
+# Discovery is sorted bytewise (C locale), still NUL-delimited, so duplicate
+# suffix assignment and journal order do not depend on filesystem traversal.
+#
 # Excludes:
 #   - hidden files/dirs (dotfiles), unless INCLUDE_HIDDEN=1
 #   - this tool's own category output directories (Images/, Videos/,
@@ -51,6 +54,7 @@ discover_files() {
     (cd -- "$target_dir" &&
         find . "${depth_args[@]}" "${prune_args[@]}" \
             -type f "${hidden_args[@]}" -print0) |
+        LC_ALL=C sort -z |
         while IFS= read -r -d '' relative; do
             printf '%s/%s\0' "$target_dir" "${relative#./}"
         done
