@@ -691,9 +691,20 @@ EOF
     else
         fail "missing manual recovery warning"
     fi
-    assert_exists "$dir/Images/photo.jpg" "unrecorded first move is preserved"
-    assert_exists "$dir/report.pdf" "subsequent file was not moved"
-    assert_not_exists "$dir/Documents/report.pdf" "no additional untracked move"
+    # Filesystem enumeration order is unspecified: either file may move first.
+    if [[ -f "$dir/Images/photo.jpg" ]]; then
+        assert_eq "$(cat "$dir/Images/photo.jpg")" "first" "first moved file content preserved"
+        assert_eq "$(cat "$dir/report.pdf")" "second" "unprocessed file content preserved"
+        assert_not_exists "$dir/Documents/report.pdf" "no additional untracked move"
+        assert_not_exists "$dir/photo.jpg" "no duplicate of moved file"
+    elif [[ -f "$dir/Documents/report.pdf" ]]; then
+        assert_eq "$(cat "$dir/Documents/report.pdf")" "second" "first moved file content preserved"
+        assert_eq "$(cat "$dir/photo.jpg")" "first" "unprocessed file content preserved"
+        assert_not_exists "$dir/Images/photo.jpg" "no additional untracked move"
+        assert_not_exists "$dir/report.pdf" "no duplicate of moved file"
+    else
+        fail "expected exactly one completed move before journal failure"
+    fi
     rm -rf -- "$copy" "$dir"
 }
 
