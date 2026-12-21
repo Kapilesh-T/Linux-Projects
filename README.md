@@ -8,6 +8,8 @@ Five educational Linux projects covering Bash scripting, file organization, pass
 
 [Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
 
+[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/)
+
 ## Hands-on learning note
 
 [Testing Bash file organizer dry-run mode in Termux](https://dev.to/kapilesh/testing-bash-file-organizer-dry-run-mode-in-termux-462n) — on 20 December 2026, two disposable sample files were classified as Images and Documents, with zero reported errors. The follow-up file listing confirmed both remained in the original temporary directory. This checks dry-run behavior for those two samples only; it does not establish production safety or general Android compatibility. The written DEV article is AI-generated from the learner's actual test.
