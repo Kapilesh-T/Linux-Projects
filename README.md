@@ -2,6 +2,17 @@
 
 Five educational Linux projects covering Bash scripting, file organization, password generation, system reporting and account management.
 
+<p align="center">
+  <a href="https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/usergroup-ci.yml"><img src="https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/usergroup-ci.yml/badge.svg" alt="User and group management CI"></a>
+  <a href="https://github.com/Kapilesh-T/Linux-Projects/releases"><img src="https://img.shields.io/github/v/release/Kapilesh-T/Linux-Projects?display_name=tag" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Kapilesh-T/Linux-Projects" alt="MIT license"></a>
+</p>
+
+**Project navigation:** [Gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project index](#project-index) · [Quick start](#getting-started) · [Safety and testing](#safety-and-testing) · [Learning guide](LEARNING_GUIDE.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) · [Actions](https://github.com/Kapilesh-T/Linux-Projects/actions) · [Wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
+
+**Repository map:** The foundational directory contains introductory projects; the applied directory contains automation projects; assets/visuals contains explanatory diagrams; .github/workflows contains CI and release automation. Start with the [project index](#project-index), then use each project's own README for exact commands, dependencies and test scope.
+
+
 **What this demonstrates:** safe automation patterns, explicit dry-run controls, and regression-tested behavior.
 
 **What this does not demonstrate:** production hardening, a security audit of a real system, or independent authorship. Test on disposable files and authorized lab systems.
