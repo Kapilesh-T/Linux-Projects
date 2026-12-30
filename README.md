@@ -8,7 +8,7 @@ Five educational Linux projects covering Bash scripting, file organization, pass
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Kapilesh-T/Linux-Projects" alt="MIT license"></a>
 </p>
 
-**Project navigation:** [Gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project index](#project-index) · [Quick start](#getting-started) · [Safety and testing](#safety-and-testing) · [Learning guide](LEARNING_GUIDE.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) · [Actions](https://github.com/Kapilesh-T/Linux-Projects/actions) · [Wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
+**Project navigation:** [Gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project index](#project-index) · [Quick start](#getting-started) · [Safety and testing](#safety-and-testing) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases) · [Actions](https://github.com/Kapilesh-T/Linux-Projects/actions) · [Wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
 
 **Repository map:** The foundational directory contains introductory projects; the applied directory contains automation projects; assets/visuals contains explanatory diagrams; .github/workflows contains CI and release automation. Start with the [project index](#project-index), then use each project's own README for exact commands, dependencies and test scope.
 
