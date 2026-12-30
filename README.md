@@ -124,6 +124,8 @@ Validate and manage local accounts in a controlled lab environment.
 
 See the full [repository architecture guide](docs/architecture.md) for the system map, project responsibilities, CI boundaries and safe-execution model.
 
+![Linux Projects architecture map showing five independent tools, automated tests and safety boundaries](assets/visuals/linux-architecture-map.svg)
+
 ```mermaid
 flowchart LR
     A[Project index] --> B[Foundational tools]
