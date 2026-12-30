@@ -1,5 +1,7 @@
 # linux-file-organizer
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A safe, dependency-free Bash CLI utility that organizes files in a
 directory into category folders by file type — with dry-run preview,
 recursive scanning, duplicate-safe renaming, logging, and undo.
