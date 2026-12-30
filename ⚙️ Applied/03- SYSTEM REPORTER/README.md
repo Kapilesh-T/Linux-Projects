@@ -1,5 +1,7 @@
 # Linux System Information Reporter
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A simple Bash script that collects and displays useful information about a
 Linux system — operating system details, CPU, memory, disk usage, network
 configuration, logged-in users, internet connectivity, and the top
@@ -135,3 +137,9 @@ Run `bash tests/test_sysreport.sh` from this project directory. The suite uses a
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+## Maintainer links
+
+[GitHub](https://github.com/Kapilesh-T) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Google Developer](https://g.dev/kapilesht) · [NVIDIA Developer Forums](https://forums.developer.nvidia.com/u/kapilesh) · [GitLab](https://gitlab.com/tkapilesh2008) · [DEV Community](https://dev.to/kapilesh) · [ORCID](https://orcid.org/0009-0007-7786-8739)

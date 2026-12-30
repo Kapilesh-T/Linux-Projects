@@ -1,5 +1,7 @@
 # Linux Commands & Notes
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 My personal reference for Linux commands I use while practising system
 administration, shell scripting, and security. Each page covers one
 topic: what the command does, the options I actually use, a short
@@ -45,3 +47,9 @@ MIT — see [LICENSE](../../LICENSE).
 Destructive commands (`rm -rf`, `dd`, `mkfs`, `fdisk`) are documented for
 reference. Test them in a virtual machine or scratch directory first —
 never on a machine where you cannot afford to lose the data.
+
+---
+
+## Maintainer links
+
+[GitHub](https://github.com/Kapilesh-T) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Google Developer](https://g.dev/kapilesht) · [NVIDIA Developer Forums](https://forums.developer.nvidia.com/u/kapilesh) · [GitLab](https://gitlab.com/tkapilesh2008) · [DEV Community](https://dev.to/kapilesh) · [ORCID](https://orcid.org/0009-0007-7786-8739)

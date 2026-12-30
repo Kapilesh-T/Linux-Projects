@@ -1,5 +1,7 @@
 # 05 — User and Group Management
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A small Bash utility for inspecting Linux identities and practicing defensive local account administration. Manual account-management commands can be easy to misuse; this project adds explicit validation, predictable previews and repeatable tests around them. It is a learning tool, not a replacement for enterprise identity management.
 
 [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/05-User-and-Group-Management) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
@@ -96,3 +98,9 @@ Hosted ShellCheck and the Debian 13, Ubuntu 24.04 and Kali rolling container mat
 ## Learning and license
 
 Practice Bash functions, exit statuses, quoting, regular expressions, AWK, Linux identity records, NSS, least privilege and test design. The [learning guide](LEARNING_GUIDE.md) includes exercises and interview questions. AI-assisted development; independent learner review and competency assessment are pending. MIT, copyright Kapilesh T — see [LICENSE](LICENSE).
+
+---
+
+## Maintainer links
+
+[GitHub](https://github.com/Kapilesh-T) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Google Developer](https://g.dev/kapilesht) · [NVIDIA Developer Forums](https://forums.developer.nvidia.com/u/kapilesh) · [GitLab](https://gitlab.com/tkapilesh2008) · [DEV Community](https://dev.to/kapilesh) · [ORCID](https://orcid.org/0009-0007-7786-8739)
