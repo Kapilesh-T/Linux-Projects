@@ -20,7 +20,7 @@
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20website-76B900?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kapilesh-t.github.io/Kapilesh-T/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20website-76B900?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kapilesh-t.github.io/Kapilesh-T/ · [JAX project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/))
 [![GitHub](https://img.shields.io/badge/GitHub-Projects-181717?style=for-the-badge&logo=github)](https://github.com/Kapilesh-T)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Professional%20profile-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/kapilesh-t/)
 [![Google Developer](https://img.shields.io/badge/Google%20Developer-Profile-4285F4?style=for-the-badge&logo=google)](https://g.dev/kapilesht)
