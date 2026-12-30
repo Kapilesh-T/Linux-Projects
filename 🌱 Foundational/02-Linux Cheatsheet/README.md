@@ -1,5 +1,7 @@
 # Linux Commands & Notes
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 My personal reference for Linux commands I use while practising system
 administration, shell scripting, and security. Each page covers one
 topic: what the command does, the options I actually use, a short
