@@ -1,84 +1,170 @@
-# Linux Projects
+![Linux Projects — Bash scripting and safe automation](assets/visuals/linux-projects-hero.svg)
 
-Five educational Linux projects covering Bash scripting, file organization, password generation, system reporting and account management.
+<div align="center">
 
-**What this demonstrates:** safe automation patterns, explicit dry-run controls, and regression-tested behavior.
+[![Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Linux](https://img.shields.io/badge/Platform-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=111)](https://www.kernel.org/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/Linux-Projects/bash-ci.yml?branch=main&style=for-the-badge&label=Bash%20CI)](https://github.com/Kapilesh-T/Linux-Projects/actions)
+[![License](https://img.shields.io/github/license/Kapilesh-T/Linux-Projects?style=for-the-badge)](LICENSE)
 
-**What this does not demonstrate:** production hardening, a security audit of a real system, or independent authorship. Test on disposable files and authorized lab systems.
+**Five hands-on projects. One practical Linux learning lab.**
 
-[Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki) · [Architecture](docs/architecture.md)
+[Project index](#-project-index) · [Architecture](docs/architecture.md) · [Getting started](#-quick-start) · [Safety](#-safety--testing) · [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases)
 
-[Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/)
+</div>
 
-## Hands-on learning note
+---
 
-[Testing Bash file organizer dry-run mode in Termux](https://dev.to/kapilesh/testing-bash-file-organizer-dry-run-mode-in-termux-462n) — on 20 December 2026, two disposable sample files were classified as Images and Documents, with zero reported errors. The follow-up file listing confirmed both remained in the original temporary directory. This checks dry-run behavior for those two samples only; it does not establish production safety or general Android compatibility. The written DEV article is AI-generated from the learner's actual test.
+## Overview
 
-## Visual overview
+Linux Projects is a collection of five educational projects covering Bash scripting, command-line workflows, system reporting, file organization and local account management.
 
-| Project | Preview |
-| --- | --- |
-| [Password Generator](%F0%9F%8C%B1%20Foundational/01-Password%20Generator/README.md) | <img src="%F0%9F%8C%B1%20Foundational/01-Password%20Generator/Screenshot.png" width="240" alt="Terminal screenshot of the password generator"> |
-| [Linux Cheatsheet](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md) | <img src="assets/visuals/cheatsheet.png" width="240" alt="Linux commands learning path from navigation and files to permissions and further topics"> |
-| [System Reporter](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md) | <img src="assets/visuals/system-reporter.png" width="240" alt="System reporter collects Linux information, formats sections and produces a report"> |
-| [File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | <img src="assets/visuals/file-organizer.png" width="240" alt="File organization flow from a scratch directory through preview, apply and undo"> |
-| [User and Group Management](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md) | <img src="assets/visuals/usergroup.png" width="240" alt="Local account management flow from identity checks and validation to dry run and explicit apply"> |
+<table>
+<tr>
+<td align="center" width="25%"><h2>05</h2><sub>Learning projects</sub></td>
+<td align="center" width="25%"><h2>Bash</h2><sub>Primary language</sub></td>
+<td align="center" width="25%"><h2>CI</h2><sub>Automated checks</sub></td>
+<td align="center" width="25%"><h2>MIT</h2><sub>License</sub></td>
+</tr>
+</table>
 
-The password generator uses the existing screenshot; the other visuals are explanatory diagrams, not test screenshots.
+**What this repository demonstrates:** safe automation patterns, explicit dry-run controls, regression-tested behavior and modular Bash scripting.
 
-## Project index
+**What it does not claim:** production hardening, a security audit of a real system or independent authorship. Test on disposable files and authorized lab systems.
 
-| Level | Project | What it demonstrates |
-| --- | --- | --- |
-| Foundational | [01 — Password Generator](%F0%9F%8C%B1%20Foundational/01-Password%20Generator/README.md) | Configurable random password generation, strength indication, clipboard integration and optional file output. |
-| Foundational | [02 — Linux Cheatsheet](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md) | Reference notes on navigation, filesystems, permissions, processes, networking, users and groups, storage, packages, shell scripting and security. |
-| Applied | [03 — System Reporter](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md) | Reporting on OS, CPU, memory, disk, network, users, connectivity and top processes. |
-| Applied | [04 — File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | File categorization, dry-run, recursive processing, logging, undo, modular Bash code and a regression test suite. |
-| Applied | [05 — User and Group Management](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md) | Lab-scoped account administration, local-record validation, dry-run safeguards, fixture and isolated lifecycle tests. |
+## 🧭 Project index
 
-## Architecture and navigation\n\nSee [repository architecture](docs/architecture.md) for the component map, project boundaries, quality checks and safe-execution model. Each project README remains the source of truth for its own commands and limitations.\n\n## Getting started
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Clone the repository:
+### 🌱 Foundational
+
+**01 — Password Generator**
+
+Generate configurable random passwords, show a strength indication and optionally copy or save output.
+
+[Open project guide](%F0%9F%8C%B1%20Foundational/01-Password%20Generator/README.md)
+
+**02 — Linux Cheatsheet**
+
+A structured command reference covering navigation, files, permissions, processes, networking and more.
+
+[Open project guide](%F0%9F%8C%B1%20Foundational/02-Linux%20Cheatsheet/README.md)
+
+</td>
+<td width="50%" valign="top">
+
+### ⚙️ Applied
+
+**03 — System Reporter**
+
+Collect and format operating-system, CPU, memory, disk, network and process information.
+
+[Open project guide](%E2%9A%99%EF%B8%8F%20Applied/03-%20SYSTEM%20REPORTER/README.md)
+
+**04 — File Organizer**
+
+Categorize files with preview, logging and undo support.
+
+[Open project guide](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md)
+
+**05 — User and Group Management**
+
+Validate and manage local accounts in a controlled lab environment.
+
+[Open project guide](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md)
+
+</td>
+</tr>
+</table>
+
+## 🖼️ Visual project gallery
+
+| Password Generator | Linux Cheatsheet |
+|---|---|
+| <img src="%F0%9F%8C%B1%20Foundational/01-Password%20Generator/Screenshot.png" width="360" alt="Password generator terminal screenshot"> | <img src="assets/visuals/cheatsheet.png" width="360" alt="Linux cheatsheet learning path"> |
+
+| System Reporter | File Organizer |
+|---|---|
+| <img src="assets/visuals/system-reporter.png" width="360" alt="System reporter workflow diagram"> | <img src="assets/visuals/file-organizer.png" width="360" alt="File organizer workflow diagram"> |
+
+| User and Group Management |
+|---|
+| <img src="assets/visuals/usergroup.png" width="420" alt="User and group management workflow diagram"> |
+
+*The password-generator image is an existing project screenshot. Other visuals are explanatory diagrams, not captured test output.*
+
+## 🏗️ Architecture
+
+See the full [repository architecture guide](docs/architecture.md) for the system map, project responsibilities, CI boundaries and safe-execution model.
+
+```mermaid
+flowchart LR
+    A[Project index] --> B[Foundational tools]
+    A --> C[Applied tools]
+    B --> D[Password Generator]
+    B --> E[Linux Cheatsheet]
+    C --> F[System Reporter]
+    C --> G[File Organizer]
+    C --> H[User & Group Management]
+    D --> I[Tests and CI]
+    F --> I
+    G --> I
+    H --> I
+```
+
+## 🚀 Quick start
+
+### Requirements
+
+- Linux with Bash 4.3 or newer for the File Organizer.
+- Standard Linux command-line utilities.
+- Optional utilities are documented in the relevant project guide.
+
+### Clone the repository
 
 ```bash
 git clone https://github.com/Kapilesh-T/Linux-Projects.git
 cd Linux-Projects
 ```
 
-Open the README for the project you want to explore. Follow its requirements and usage instructions before running any scripts.
+Choose a project and read its README before running any script. Each project has its own commands and dependencies.
 
-### Requirements
+## 🛡️ Safety and testing
 
-- Linux with Bash 4.3 or newer (required by the File Organizer).
-- Standard Linux command-line utilities; some optional features require additional tools. Refer to individual project documentation.
+- Start with an unprivileged account.
+- Test file operations in a disposable directory and use dry-run previews.
+- The Password Generator's optional file output is plaintext; do not use it to store real credentials.
+- Account-management apply operations belong in a disposable, snapshot-backed Linux environment.
+- Review scripts before execution. Never test account or network operations on systems without authorization.
+- Regression tests exist for the File Organizer, Password Generator, System Reporter and User and Group Management.
+- See [GitHub Actions](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual run results. Workflow definitions alone are not proof of a successful run.
 
-## Safety and testing
+## 📚 Documentation and project resources
 
-- These are educational projects, not production security tools.
-- Test file-moving operations in a disposable directory with sample files first. Use the File Organizer's dry-run option and keep backups of important data.
-- The Password Generator's optional file output stores passwords in plaintext. Avoid saving real credentials through that feature or committing generated passwords.
-- Review scripts before execution; use ordinary user privileges unless a specific operation requires otherwise.
-- Regression tests are included for the File Organizer, Password Generator, System Reporter and User and Group Management. The dedicated Project 05 workflow also defines disposable container integration checks. See [workflow history](https://github.com/Kapilesh-T/Linux-Projects/actions) for actual results; consult project-specific test reports for scope and limitations.
-- The scripts are learning projects, some developed with AI assistance. Review and independently test the code before relying on it.
-- See [SECURITY.md](SECURITY.md) for vulnerability reporting and project scope.
+| Resource | Description |
+|---|---|
+| [Architecture](docs/architecture.md) | Component map and safety boundaries |
+| [Security policy](SECURITY.md) | Scope and vulnerability reporting |
+| [Contribution guide](CONTRIBUTING.md) | Contribution expectations |
+| [Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) | Browser-friendly project showcase |
+| [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki) | Additional notes |
+| [Actions](https://github.com/Kapilesh-T/Linux-Projects/actions) | CI and workflow history |
+| [Latest release](https://github.com/Kapilesh-T/Linux-Projects/releases/latest) | Versioned release and checksums |
 
-## Planned learning projects
+## 🧪 Hands-on learning note
 
-The remaining planned topics are authorized network scanning, log analysis, SSH auditing, file integrity monitoring, disk usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
+[Testing Bash file-organizer dry-run mode in Termux](https://dev.to/kapilesh/testing-bash-file-organizer-dry-run-mode-in-termux-462n) — two disposable sample files were classified as Images and Documents, with zero reported errors. Both remained in the original temporary directory. This is a two-file dry-run check, not proof of production safety or broad Android compatibility. The article is AI-generated from the learner's actual test.
 
-These are planned learning topics, not completed implementations. Future AI security work will follow Python, statistics and machine learning fundamentals; research results will be published only with reproducible experiments and measured evidence. Network and security exercises are limited to systems you own or are explicitly authorized to test.
+## 🗺️ Planned learning topics
 
-## Source and releases
+Authorized network scanning, log analysis, SSH auditing, file-integrity monitoring, disk-usage analysis, process and service monitoring, backup and restore, firewall management and server hardening.
 
-- [Latest main source ZIP](https://github.com/Kapilesh-T/Linux-Projects/archive/refs/heads/main.zip): use for reviewing current code and documentation.
-- [Latest validated release](https://github.com/Kapilesh-T/Linux-Projects/releases/latest): use for the versioned, checksummed source archive.
+These are planned learning topics, not completed implementations. Security exercises are limited to systems you own or are explicitly authorized to test.
 
-The v1.2.4 version includes journal-failure handling, its regression fix, deterministic NUL-delimited file discovery, and updated documentation. Earlier v1.2.3 (18 December 2026) does not include these later changes. Historical tags and assets are preserved.
+## License and author
 
-The [release workflow](https://github.com/Kapilesh-T/Linux-Projects/actions/workflows/publish-release.yml) reads VERSION, requires four successful same-commit checks and build provenance, and compares downloaded release bytes with the original CI checksums. See the [release page](https://github.com/Kapilesh-T/Linux-Projects/releases) and workflow logs for confirmed publication status.
+MIT License — see [LICENSE](LICENSE).
 
-## Author and license
-
-Kapilesh T — [GitHub](https://github.com/Kapilesh-T) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/)
-
-MIT — see [LICENSE](LICENSE).
+Maintained by [Kapilesh T](https://github.com/Kapilesh-T) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/).
