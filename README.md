@@ -13,7 +13,7 @@
 
 </div>
 
-[JAX benchmark showcase](https://kapilesh-t.github.io/jax-model-inference-benchmark/)
+[Linux project gallery](https://kapilesh-t.github.io/Linux-Projects/)
 
 ---
 
