@@ -13,6 +13,8 @@
 
 </div>
 
+[JAX benchmark showcase](https://kapilesh-t.github.io/jax-model-inference-benchmark/)
+
 ---
 
 
@@ -20,7 +22,7 @@
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20website-76B900?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kapilesh-t.github.io/Kapilesh-T/ · [JAX project site](https://kapilesh-t.github.io/jax-model-inference-benchmark/))
+[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20website-76B900?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kapilesh-t.github.io/Kapilesh-T/)
 [![GitHub](https://img.shields.io/badge/GitHub-Projects-181717?style=for-the-badge&logo=github)](https://github.com/Kapilesh-T)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Professional%20profile-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/kapilesh-t/)
 [![Google Developer](https://img.shields.io/badge/Google%20Developer-Profile-4285F4?style=for-the-badge&logo=google)](https://g.dev/kapilesht)
@@ -30,6 +32,8 @@
 [![ORCID](https://img.shields.io/badge/ORCID-Researcher%20profile-A6CE39?style=for-the-badge&logo=orcid)](https://orcid.org/0009-0007-7786-8739)
 
 </div>
+
+**Project site:** [JAX benchmark showcase](https://kapilesh-t.github.io/jax-model-inference-benchmark/)
 
 **Learning evidence:** [NVIDIA AI for All certificate details](https://www.linkedin.com/in/kapilesh-t/details/certifications/) · [Google Developer JAX/NVIDIA learning badge](https://me.developers.google.com/badges/playlists/scale-and-serve-jax-models-on-nvidia-gpus?u=kapilesht) · [NVIDIA community badge](https://me.developers.google.com/badges/nvidia-developer?u=kapilesht) · [Google Cybersecurity certificate verification](https://www.coursera.org/verify/FJLXEW1Q1BS0)
 
