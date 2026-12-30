@@ -1,6 +1,8 @@
 <img width="480" height="380" alt="Screenshot" src="Screenshot.png" />
 # Linux Password Generator
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A Bash password generator that creates random passwords of a chosen
 length (4–128), shows a strength indicator, and can copy the password to
 the clipboard or save it to a file.
