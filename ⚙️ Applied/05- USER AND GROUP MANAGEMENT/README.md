@@ -1,5 +1,7 @@
 # 05 — User and Group Management
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A small Bash utility for inspecting Linux identities and practicing defensive local account administration. Manual account-management commands can be easy to misuse; this project adds explicit validation, predictable previews and repeatable tests around them. It is a learning tool, not a replacement for enterprise identity management.
 
 [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki/05-User-and-Group-Management) · [Project gallery](https://kapilesh-t.github.io/Linux-Projects/)
