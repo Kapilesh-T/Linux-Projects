@@ -6,7 +6,7 @@ Five educational Linux projects covering Bash scripting, file organization, pass
 
 **What this does not demonstrate:** production hardening, a security audit of a real system, or independent authorship. Test on disposable files and authorized lab systems.
 
-[Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki)
+[Visual project gallery](https://kapilesh-t.github.io/Linux-Projects/) · [Project wiki](https://github.com/Kapilesh-T/Linux-Projects/wiki) · [Architecture](docs/architecture.md)
 
 [Author portfolio — Kapilesh T](https://kapilesh-t.github.io/Kapilesh-T/)
 
@@ -36,7 +36,7 @@ The password generator uses the existing screenshot; the other visuals are expla
 | Applied | [04 — File Organizer](%E2%9A%99%EF%B8%8F%20Applied/04-%20FILE%20ORGANIZER/README.md) | File categorization, dry-run, recursive processing, logging, undo, modular Bash code and a regression test suite. |
 | Applied | [05 — User and Group Management](%E2%9A%99%EF%B8%8F%20Applied/05-%20USER%20AND%20GROUP%20MANAGEMENT/README.md) | Lab-scoped account administration, local-record validation, dry-run safeguards, fixture and isolated lifecycle tests. |
 
-## Getting started
+## Architecture and navigation\n\nSee [repository architecture](docs/architecture.md) for the component map, project boundaries, quality checks and safe-execution model. Each project README remains the source of truth for its own commands and limitations.\n\n## Getting started
 
 Clone the repository:
 
