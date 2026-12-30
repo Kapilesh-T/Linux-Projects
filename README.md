@@ -1,5 +1,7 @@
 ![Linux Projects — Bash scripting and safe automation](assets/visuals/linux-projects-hero.svg)
 
+<div align="center"><img src="assets/visuals/linux-project-icon.svg" width="104" alt="Linux Projects repository icon"></div>
+
 <div align="center">
 
 [![Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
