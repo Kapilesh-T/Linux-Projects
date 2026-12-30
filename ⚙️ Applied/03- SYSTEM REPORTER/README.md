@@ -1,5 +1,7 @@
 # Linux System Information Reporter
 
+[Repository home](../../README.md) · [Architecture](../../docs/architecture.md)
+
 A simple Bash script that collects and displays useful information about a
 Linux system — operating system details, CPU, memory, disk usage, network
 configuration, logged-in users, internet connectivity, and the top
