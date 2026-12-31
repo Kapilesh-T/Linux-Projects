@@ -1,5 +1,7 @@
 ![Linux Projects — Bash scripting and safe automation](assets/visuals/linux-projects-hero.svg)
 
+<div align="center"><img src="assets/visuals/linux-project-icon.svg" width="104" alt="Linux Projects repository icon"></div>
+
 <div align="center">
 
 [![Bash](https://img.shields.io/badge/Shell-Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
@@ -18,28 +20,9 @@
 ---
 
 
-## 🌐 Maintainer & professional links
+## Maintainer
 
-<div align="center">
-
-[![Portfolio](https://img.shields.io/badge/Portfolio-Visit%20website-76B900?style=for-the-badge&logo=googlechrome&logoColor=white)](https://kapilesh-t.github.io/Kapilesh-T/)
-[![GitHub](https://img.shields.io/badge/GitHub-Projects-181717?style=for-the-badge&logo=github)](https://github.com/Kapilesh-T)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Professional%20profile-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/kapilesh-t/)
-[![Google Developer](https://img.shields.io/badge/Google%20Developer-Profile-4285F4?style=for-the-badge&logo=google)](https://g.dev/kapilesht)
-[![NVIDIA Developer](https://img.shields.io/badge/NVIDIA-Developer%20Forums-76B900?style=for-the-badge&logo=nvidia)](https://forums.developer.nvidia.com/u/kapilesh)
-[![GitLab](https://img.shields.io/badge/GitLab-Profile-FC6D26?style=for-the-badge&logo=gitlab)](https://gitlab.com/tkapilesh2008)
-[![DEV Community](https://img.shields.io/badge/DEV-Technical%20articles-0A0A0A?style=for-the-badge&logo=dev.to)](https://dev.to/kapilesh)
-[![ORCID](https://img.shields.io/badge/ORCID-Researcher%20profile-A6CE39?style=for-the-badge&logo=orcid)](https://orcid.org/0009-0007-7786-8739)
-
-</div>
-
-**Project site:** [JAX benchmark showcase](https://kapilesh-t.github.io/jax-model-inference-benchmark/)
-
-**Learning evidence:** [NVIDIA AI for All certificate details](https://www.linkedin.com/in/kapilesh-t/details/certifications/) · [Google Developer JAX/NVIDIA learning badge](https://me.developers.google.com/badges/playlists/scale-and-serve-jax-models-on-nvidia-gpus?u=kapilesht) · [NVIDIA community badge](https://me.developers.google.com/badges/nvidia-developer?u=kapilesht) · [Google Cybersecurity certificate verification](https://www.coursera.org/verify/FJLXEW1Q1BS0)
-
-**Published technical notes:** [Linux file-organizer dry-run](https://dev.to/kapilesh/testing-bash-file-organizer-dry-run-mode-in-termux-462n) · [JAX CPU JIT timing exercise](https://dev.to/kapilesh/jax-jit-on-a-cpu-my-first-call-vs-second-call-timing-experiment-4mmf)
-
-
+Maintained by [Kapilesh T](https://github.com/Kapilesh-T) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/).
 ## Overview
 
 Linux Projects is a collection of five educational projects covering Bash scripting, command-line workflows, system reporting, file organization and local account management.
