@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Kapilesh-T/Linux-Projects/bash-ci.yml?branch=main&style=for-the-badge&label=Bash%20CI)](https://github.com/Kapilesh-T/Linux-Projects/actions)
 [![License](https://img.shields.io/github/license/Kapilesh-T/Linux-Projects?style=for-the-badge)](LICENSE)
 
-**Five hands-on projects. One practical Linux learning lab.**
+**Five small Linux projects built while learning Bash and system administration.**
 
 [Project index](#-project-index) · [Architecture](docs/architecture.md) · [Getting started](#-quick-start) · [Safety](#-safety--testing) · [Releases](https://github.com/Kapilesh-T/Linux-Projects/releases)
 
@@ -25,7 +25,7 @@
 Maintained by [Kapilesh T](https://github.com/Kapilesh-T) · [LinkedIn](https://www.linkedin.com/in/kapilesh-t/) · [Portfolio](https://kapilesh-t.github.io/Kapilesh-T/).
 ## Overview
 
-Linux Projects is a collection of five educational projects covering Bash scripting, command-line workflows, system reporting, file organization and local account management.
+This repository brings together five projects I built to practise Bash scripting and everyday Linux administration. They cover command-line basics, system reporting, file organization and local account management.
 
 <table>
 <tr>
@@ -36,9 +36,9 @@ Linux Projects is a collection of five educational projects covering Bash script
 </tr>
 </table>
 
-**What this repository demonstrates:** safe automation patterns, explicit dry-run controls, regression-tested behavior and modular Bash scripting.
+The scripts use explicit dry-run controls where file or account changes are involved. Regression tests cover the projects that have automated test suites.
 
-**What it does not claim:** production hardening, a security audit of a real system or independent authorship. Test on disposable files and authorized lab systems.
+These are learning projects, not production-hardened administration tools or the result of a security audit. Test them with disposable files and on systems you are authorized to use.
 
 ## 🧭 Project index
 
